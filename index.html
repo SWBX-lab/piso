@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>SWBX</title>
-<meta name="app-build" content="2026-12-22-b">
+<meta name="app-build" content="2026-12-22-c">
 <!-- PWA: SWBX -->
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -1029,34 +1029,6 @@ html body:has(#modal-edit.open) #lock-btn{z-index:150!important}
   #page-all #all-search-size .size-match-badge,
   #page-all #all-search-size .size-search-row > button{display:none!important}
 }
-
-/* ════ Dock ☁ Tersinkron & 🔒 Kunci v13.5: 2 detik → kesedot blackhole ke logo bulat "!" ; ketuk logo → dimuntahkan lagi ════ */
-#sb-dock{position:fixed;left:10px;bottom:10px;z-index:9998;display:flex;flex-direction:column;align-items:flex-start;gap:6px;-webkit-tap-highlight-color:transparent}
-#sb-dock #lock-btn,#sb-dock #sync-badge{position:relative;left:auto;bottom:auto;z-index:auto;white-space:nowrap;transform-origin:center center;will-change:transform,opacity}
-#sb-dock.sb-collapsed #lock-btn,#sb-dock.sb-collapsed #sync-badge{visibility:hidden;pointer-events:none}
-
-#sb-logo{position:relative;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:800 19px/1 sans-serif;cursor:pointer;
-  background:radial-gradient(circle at 50% 50%,#000 0,#0b1020 55%,#1e293b 100%);border:2px solid rgba(255,255,255,.8);
-  box-shadow:0 2px 8px rgba(0,0,0,.45);user-select:none;transition:background .3s,border-color .3s}
-#sb-logo:active{transform:scale(.92)}
-/* cincin akresi blackhole: muncul & berputar saat menyedot */
-#sb-logo::before{content:"";position:absolute;inset:-7px;border-radius:50%;pointer-events:none;opacity:0;
-  background:conic-gradient(from 0deg,transparent 0,#38bdf8 18%,#a78bfa 38%,transparent 55%,#f472b6 78%,transparent 100%);
-  -webkit-mask:radial-gradient(circle,transparent 58%,#000 62%,#000 100%);mask:radial-gradient(circle,transparent 58%,#000 62%,#000 100%);
-  transition:opacity .25s}
-#sb-logo.sucking::before{opacity:.95;animation:sb-spin .6s linear infinite}
-@keyframes sb-spin{to{transform:rotate(360deg)}}
-#sb-logo.gulp{animation:sb-gulp .5s ease-out}
-@keyframes sb-gulp{0%{transform:scale(1)}30%{transform:scale(1.35)}60%{transform:scale(.88)}100%{transform:scale(1)}}
-#sb-logo.busy{border-color:#f59e0b;animation:sb-pulse 1s ease-in-out infinite}
-@keyframes sb-pulse{50%{box-shadow:0 0 0 6px rgba(245,158,11,.3),0 2px 8px rgba(0,0,0,.45)}}
-#sb-logo.err{background:#dc2626;border-color:#fff}
-html body:has(#modal-input.open) #sb-dock,
-html body:has(#modal-edit.open) #sb-dock{z-index:150!important}
-@media (max-width:767px){
-  html body:has(#modal-input.open) #sb-dock,
-  html body:has(#modal-edit.open) #sb-dock{display:none!important}
-}
 </style>
 </head>
 <body>
@@ -1092,6 +1064,9 @@ html body:has(#modal-edit.open) #sb-dock{z-index:150!important}
         <div class="dd-theme" onclick="openSettingsModal(); closeNavDropdown()">
           <span class="dd-icon">⚙️</span> Pengaturan
         </div>
+        <div class="dd-theme" onclick="closeNavDropdown(); lockApp()">
+          <span class="dd-icon">🔒</span> Kunci / Logout
+        </div>
         <div class="dd-theme" onclick="toggleTheme()">
           <span class="dd-icon" id="theme-icon">🌙</span> <span id="theme-label">Dark Mode</span>
         </div>
@@ -1125,6 +1100,9 @@ html body:has(#modal-edit.open) #sb-dock{z-index:150!important}
     <div class="sidebar-divider"></div>
     <div class="sidebar-item" onclick="openSettingsModal()">
       <span class="sidebar-icon">⚙️</span> Pengaturan
+    </div>
+    <div class="sidebar-item" onclick="lockApp()" title="Logout & hapus cache data di perangkat ini">
+      <span class="sidebar-icon">🔒</span> Kunci / Logout
     </div>
   </aside>
 
@@ -2933,12 +2911,6 @@ function updateSyncBadge() {
   else if (_lastError)    { txt = '⚠ Belum tersinkron — klik untuk coba lagi'; col = '#dc2626'; }
   else                    { txt = '☁ Tersinkron';                    col = '#16a34a'; }
   el.textContent = txt; el.style.background = col;
-  const lg = document.getElementById('sb-logo');
-  if (lg) {
-    lg.classList.toggle('err', !!_lastError);
-    lg.classList.toggle('busy', _pending > 0 && !_lastError);
-  }
-  if (window._sbDock) window._sbDock.onState(!!_lastError, _serverReady);
 }
 function manualSync() {
   if (!_serverReady) { location.reload(); return; }
@@ -4975,6 +4947,7 @@ function renderQuickSearch() {
         <div class="qs-empty-icon">🔍</div>
         <div class="qs-empty-text">${window.innerWidth < 768 ? 'Ketuk layar untuk mencari' : 'Ketik untuk mencari'}</div>
         <div class="qs-empty-sub">Contoh: <b>20x20x30</b> &nbsp;•&nbsp; <b>005</b> &nbsp;•&nbsp; <b>PSA 005</b></div>
+        <div class="qs-empty-sub" style="margin-top:6px;opacity:.65;font-size:11px">v13.5</div>
       </div>`;
     return;
   }
@@ -6699,97 +6672,12 @@ function confirmDuplicate() {
 
 /* INIT */
 (function(){
-  const dock = document.createElement('div');
-  dock.id = 'sb-dock';
-
-  const k = document.createElement('div');
-  k.id = 'lock-btn';
-  k.textContent = '🔒 Kunci v13.5';
-  k.onclick = lockApp;
-  k.title = 'Logout & hapus cache data di perangkat ini';
-  k.style.cssText = 'color:#fff;background:#475569;font:600 12px sans-serif;padding:5px 10px;border-radius:14px;cursor:pointer;opacity:.92;box-shadow:0 2px 6px rgba(0,0,0,.25)';
-
   const b = document.createElement('div');
   b.id = 'sync-badge';
   b.onclick = manualSync;
   b.title = 'Klik untuk ambil data terbaru dari Google Sheet';
-  b.style.cssText = 'color:#fff;font:600 12px sans-serif;padding:5px 10px;border-radius:14px;cursor:pointer;opacity:.92;box-shadow:0 2px 6px rgba(0,0,0,.25)';
-
-  const logo = document.createElement('div');
-  logo.id = 'sb-logo';
-  logo.textContent = '!';
-  logo.title = 'Status sync & Kunci';
-
-  dock.appendChild(k); dock.appendChild(b); dock.appendChild(logo);
-  document.body.appendChild(dock);
-
-  const pills = [b, k];                       // yang paling dekat logo disedot duluan
-  const HIDE_MS = 2000, SUCK_MS = 900, SPIT_MS = 650, STAGGER = 170;
-  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let timer = null, started = false, running = [];
-
-  // Jalur spiral: dari posisi pill → berputar mengecil → pusat logo (efek blackhole)
-  function spiral(el) {
-    const cx = logo.offsetLeft + logo.offsetWidth / 2,  cy = logo.offsetTop + logo.offsetHeight / 2;
-    const sx = el.offsetLeft + el.offsetWidth / 2,      sy = el.offsetTop + el.offsetHeight / 2;
-    const r0 = Math.hypot(sx - cx, sy - cy), th0 = Math.atan2(sy - cy, sx - cx);
-    const turns = 1.4, n = 28, kf = [];
-    for (let i = 0; i <= n; i++) {
-      const t = i / n, r = r0 * Math.pow(1 - t, 1.6), th = th0 + Math.PI * 2 * turns * t;
-      const x = cx + r * Math.cos(th) - sx, y = cy + r * Math.sin(th) - sy;
-      const sc = Math.pow(1 - t, 1.3), sk = 1 + 0.9 * Math.sin(Math.PI * t);      // melar saat ditarik
-      kf.push({ transform: `translate(${x}px,${y}px) rotate(${t * 720}deg) scale(${sc * sk}, ${sc})`,
-                opacity: t > .85 ? (1 - t) / .15 : 1, offset: t });
-    }
-    return kf;
-  }
-  function stop() { running.forEach(a => { try { a.cancel(); } catch (e) {} }); running = []; }
-
-  function collapse() {
-    clearTimeout(timer);
-    if (dock.classList.contains('sb-collapsed')) return;
-    stop();
-    if (reduce) { dock.classList.add('sb-collapsed'); return; }
-    logo.classList.add('sucking');
-    pills.forEach((el, i) => {
-      const a = el.animate(spiral(el), { duration: SUCK_MS, delay: i * STAGGER, easing: 'cubic-bezier(.55,0,.85,.45)', fill: 'forwards' });
-      running.push(a);
-      el.style.pointerEvents = 'none';
-      a.onfinish = () => {                       // sudah tertelan → disembunyikan
-        el.style.visibility = 'hidden';
-        logo.classList.remove('gulp'); void logo.offsetWidth; logo.classList.add('gulp');
-        if (i === pills.length - 1) { logo.classList.remove('sucking'); dock.classList.add('sb-collapsed'); stop(); pills.forEach(p => { p.style.visibility = ''; p.style.pointerEvents = ''; }); }
-      };
-    });
-  }
-  function expand(autoHide) {
-    clearTimeout(timer);
-    if (dock.classList.contains('sb-collapsed')) {
-      dock.classList.remove('sb-collapsed');
-      stop();
-      if (!reduce) pills.slice().reverse().forEach((el, i) => {   // dimuntahkan balik (kebalikan sedotan)
-        running.push(el.animate(spiral(el).reverse().map((f, j, arr) => ({ ...f, offset: j / (arr.length - 1) })),
-          { duration: SPIT_MS, delay: i * STAGGER, easing: 'cubic-bezier(.15,.55,.3,1)', fill: 'both' }));
-      });
-      setTimeout(stop, SPIT_MS + STAGGER * pills.length + 60);
-    }
-    if (autoHide) timer = setTimeout(collapse, HIDE_MS + (reduce ? 0 : SPIT_MS + STAGGER * pills.length));
-  }
-  logo.onclick = function () {
-    if (dock.classList.contains('sb-collapsed')) expand(true); else collapse();
-  };
-  // Selama user menyentuh badge, jangan menutup dulu
-  ['pointerenter','pointerdown','touchstart'].forEach(ev => dock.addEventListener(ev, () => {
-    if (!dock.classList.contains('sb-collapsed') && timer) { clearTimeout(timer); timer = setTimeout(collapse, HIDE_MS + 1500); }
-  }, { passive: true }));
-
-  window._sbDock = {
-    // Dipanggil updateSyncBadge: hitung 2 detik setelah data siap; kalau error, tetap terbuka supaya terlihat
-    onState(err, ready) {
-      if (err) { expand(false); return; }
-      if (ready && !started) { started = true; expand(true); }
-    }
-  };
+  b.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:9998;color:#fff;font:600 12px sans-serif;padding:5px 10px;border-radius:14px;cursor:pointer;opacity:.92;box-shadow:0 2px 6px rgba(0,0,0,.25)';
+  document.body.appendChild(b);
   updateSyncBadge();
 })();
 
@@ -8121,7 +8009,7 @@ function toggleNavBar() {
     </div>
 
     <button class="settings-save-btn" onclick="saveAppSettings()">💾 Simpan Pengaturan</button>
-    <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:10px">v13.5 · Build 2026-12-22-b</div>
+    <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:10px">Build 2026-12-22-c</div>
   </div>
 </div>
 <script>
