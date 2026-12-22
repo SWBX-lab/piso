@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>SWBX</title>
-<meta name="app-build" content="2026-12-22-c">
+<meta name="app-build" content="2026-12-22-d">
 <!-- PWA: SWBX -->
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -1029,6 +1029,15 @@ html body:has(#modal-edit.open) #lock-btn{z-index:150!important}
   #page-all #all-search-size .size-match-badge,
   #page-all #all-search-size .size-search-row > button{display:none!important}
 }
+
+/* Switch ON/OFF Dark Mode (mobile & desktop) */
+.tsw{position:relative;display:inline-block;flex-shrink:0;width:46px;height:24px;border-radius:12px;background:rgba(148,163,184,.55);transition:background .25s;vertical-align:middle}
+.tsw::after{content:"OFF";position:absolute;right:7px;top:0;line-height:24px;font-size:9px;font-weight:800;letter-spacing:.3px;color:#fff;transition:opacity .2s}
+.tsw i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.4,0,.2,1)}
+.tsw.on{background:#2563eb}
+.tsw.on::after{content:"ON";right:auto;left:8px}
+.tsw.on i{transform:translateX(22px)}
+.dd-switch{justify-content:space-between}
 </style>
 </head>
 <body>
@@ -1067,13 +1076,14 @@ html body:has(#modal-edit.open) #lock-btn{z-index:150!important}
         <div class="dd-theme" onclick="closeNavDropdown(); lockApp()">
           <span class="dd-icon">🔒</span> Kunci / Logout
         </div>
-        <div class="dd-theme" onclick="toggleTheme()">
-          <span class="dd-icon" id="theme-icon">🌙</span> <span id="theme-label">Dark Mode</span>
+        <div class="dd-theme dd-switch" onclick="toggleTheme()" role="switch" aria-checked="false" id="theme-row">
+          <span class="dd-icon" id="theme-icon">🌙</span> <span id="theme-label" style="flex:1">Dark Mode</span>
+          <span class="tsw" aria-hidden="true"><i></i></span>
         </div>
       </div>
     </div>
-    <button class="theme-btn desktop-only" id="theme-toggle-btn" onclick="toggleTheme()">
-      <span id="theme-icon-desk">🌙</span> <span id="theme-label-desk">Dark</span>
+    <button class="theme-btn desktop-only" id="theme-toggle-btn" onclick="toggleTheme()" role="switch" aria-checked="false" title="Dark Mode ON / OFF">
+      <span id="theme-icon-desk">🌙</span> <span id="theme-label-desk">Dark Mode</span> <span class="tsw" aria-hidden="true"><i></i></span>
     </button>
   </div>
 </nav>
@@ -2738,7 +2748,11 @@ function showLock(msg) {
 
 /* Kunci manual: logout di server + hapus cache lokal supaya data tidak tertinggal di perangkat ini */
 async function lockApp() {
-  if ((_pending > 0 || _lastError) && !confirm('Masih ada data yang belum tersinkron ke Google Sheet.\nTetap kunci? (perubahan itu akan hilang)')) return;
+  const unsynced = _pending > 0 || _lastError;
+  const msg = unsynced
+    ? 'Masih ada data yang belum tersinkron ke Google Sheet.\nJika dikunci, perubahan itu akan hilang.\n\nTetap kunci / logout?'
+    : 'Kunci / logout dari aplikasi ini?\nCache data di perangkat ini akan dihapus.';
+  if (!confirm(msg)) return;
   try { await gasPost({ action: 'logout' }); } catch(e) {}
   setToken('');
   [DB_KEY, MODELS_KEY, BUNDLE_CONFIGS_KEY, SETTINGS_KEY, 'erp_gas_migrated'].forEach(k => _LS.removeItem(k));
@@ -5991,16 +6005,9 @@ function showToast(msg, type='default') {
 ════════════════════════════════════════ */
 function applyTheme(dark) {
   document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-  // Dropdown (mobile)
-  const icon = document.getElementById('theme-icon');
-  if (icon) icon.textContent = dark ? '☀️' : '🌙';
-  const lbl = document.getElementById('theme-label');
-  if (lbl) lbl.textContent = dark ? 'Light Mode' : 'Dark Mode';
-  // Desktop button
-  const iconDesk = document.getElementById('theme-icon-desk');
-  if (iconDesk) iconDesk.textContent = dark ? '☀️' : '🌙';
-  const lblDesk = document.getElementById('theme-label-desk');
-  if (lblDesk) lblDesk.textContent = dark ? 'Light' : 'Dark';
+  // Switch ON/OFF (dropdown mobile + tombol desktop)
+  document.querySelectorAll('.tsw').forEach(el => el.classList.toggle('on', !!dark));
+  ['theme-row','theme-toggle-btn'].forEach(id => { const el = document.getElementById(id); if (el) el.setAttribute('aria-checked', dark ? 'true' : 'false'); });
   _LS.setItem('erp_theme', dark ? 'dark' : 'light');
 }
 
@@ -8009,7 +8016,7 @@ function toggleNavBar() {
     </div>
 
     <button class="settings-save-btn" onclick="saveAppSettings()">💾 Simpan Pengaturan</button>
-    <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:10px">Build 2026-12-22-c</div>
+    <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:10px">Build 2026-12-22-d</div>
   </div>
 </div>
 <script>
