@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>SWBX</title>
-<meta name="app-build" content="2026-12-22-d">
+<meta name="app-build" content="2026-12-22-e">
 <!-- PWA: SWBX -->
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -1818,6 +1818,11 @@ html body:has(#modal-edit.open) #lock-btn{z-index:150!important}
         <div class="bundle-member-preview" id="bundle-member-preview"></div>
       </div>
 
+      <!-- Informasi Tambahan: Sheet L/P/Pisau, Warehouse, Old Code, DPT/OUT — disembunyikan secara default -->
+      <button type="button" class="btn btn-ghost btn-sm" id="info-tambahan-btn" onclick="toggleInfoTambahan()" aria-expanded="false" aria-controls="info-tambahan" style="width:100%;justify-content:space-between;font-weight:700">
+        <span>➕ Informasi Tambahan</span><span id="info-tambahan-arrow" style="transition:transform .2s">▾</span>
+      </button>
+      <div id="info-tambahan" style="display:none;flex-direction:column;gap:10px">
       <!-- Sheet L + Sheet P + Ukuran Sheet -->
       <div class="row-sheet" id="row-sheet-single" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;width:100%">
         <div class="form-group" style="margin-bottom:0;min-width:0">
@@ -1847,6 +1852,7 @@ html body:has(#modal-edit.open) #lock-btn{z-index:150!important}
         <label>DPT/OUT</label>
         <input type="text" id="inp-dpt-out" placeholder="cth: 4/2" autocomplete="off">
       </div>
+      </div><!-- /info-tambahan -->
 	  
       <!-- ITEM TAMBAHAN / PELENGKAP — independen dari bundle, bisa dipakai untuk item single ataupun bundle -->
       <div id="extra-items-wrap" style="background:var(--orange-light);border:1.5px solid var(--orange);border-radius:var(--radius-sm);padding:11px 13px;display:flex;flex-direction:column;gap:6px">
@@ -4025,7 +4031,25 @@ function saveExtraItems(db, P, L, T, boxName, product, warehouse, offsets, group
   return savedCodes;
 }
 
+/* Informasi Tambahan (Add Item): Sheet L/P/Pisau, Warehouse, Old Code, DPT/OUT */
+function setInfoTambahan(open) {
+  const box = document.getElementById('info-tambahan');
+  const btn = document.getElementById('info-tambahan-btn');
+  const arr = document.getElementById('info-tambahan-arrow');
+  if (!box || !btn) return;
+  box.style.display = open ? 'flex' : 'none';
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  const t = btn.querySelector('span');
+  if (t) t.textContent = (open ? '➖ ' : '➕ ') + 'Informasi Tambahan';
+  if (arr) arr.style.transform = open ? 'rotate(180deg)' : '';
+}
+function toggleInfoTambahan() {
+  const box = document.getElementById('info-tambahan');
+  setInfoTambahan(!box || box.style.display === 'none');
+}
+
 function clearForm() {
+  setInfoTambahan(false);
   ['box-name','inp-p','inp-l','inp-t','inp-product','inp-warehouse','inp-old-code','inp-dpt-out'].forEach(id =>
     document.getElementById(id).value = ''
   );
@@ -6014,14 +6038,14 @@ function applyTheme(dark) {
 function toggleTheme() {
   const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
   applyTheme(!isDark);
+  try { _LS.setItem('erp_theme_user', !isDark ? 'dark' : 'light'); } catch(e) {}
 }
 
-// Apply saved theme on load
+// Default: LIGHT. Dark hanya jika user sendiri pernah menyalakan switch di perangkat ini
 (function() {
-  const saved = _LS.getItem('erp_theme');
-  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  applyTheme(prefersDark);   // selalu ikut tema sistem saat dibuka
-  if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => applyTheme(e.matches));
+  let saved = null;
+  try { saved = _LS.getItem('erp_theme_user'); } catch(e) {}
+  applyTheme(saved === 'dark');
 })();
 
 /* ════════════════════════════════════════
@@ -8016,7 +8040,7 @@ function toggleNavBar() {
     </div>
 
     <button class="settings-save-btn" onclick="saveAppSettings()">💾 Simpan Pengaturan</button>
-    <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:10px">Build 2026-12-22-d</div>
+    <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:10px">Build 2026-12-22-e</div>
   </div>
 </div>
 <script>
