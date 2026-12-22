@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>SWBX</title>
-<meta name="app-build" content="2026-12-21-e">
+<meta name="app-build" content="2026-12-22-a">
 <!-- PWA: SWBX -->
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -1028,6 +1028,33 @@ html body:has(#modal-edit.open) #lock-btn{z-index:150!important}
   #page-all #all-search-size .size-tol-wrap span,   /* tulisan "cm" */
   #page-all #all-search-size .size-match-badge,
   #page-all #all-search-size .size-search-row > button{display:none!important}
+}
+
+/* ════ Dock ☁ Tersinkron & 🔒 Kunci v13.5: 2 detik → turun berbaris jadi logo bulat; ketuk logo → naik lagi ════ */
+#sb-dock{position:fixed;left:10px;bottom:10px;z-index:9998;display:flex;flex-direction:column;align-items:flex-start;gap:6px;-webkit-tap-highlight-color:transparent}
+#sb-dock #lock-btn,#sb-dock #sync-badge{position:relative;left:auto;bottom:auto;z-index:auto;white-space:nowrap;transform-origin:left center;
+  transition:transform .42s cubic-bezier(.55,.05,.85,.35),opacity .28s ease;will-change:transform,opacity}
+#sb-dock #lock-btn{transition-delay:0s}
+#sb-dock #sync-badge{transition-delay:.12s}
+#sb-logo{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;line-height:1;cursor:pointer;
+  background:#16a34a;box-shadow:0 2px 8px rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.85);user-select:none;transition:background .3s,transform .2s}
+#sb-logo:active{transform:scale(.92)}
+#sb-logo.pop{animation:sb-pop .45s ease}
+@keyframes sb-pop{0%{transform:scale(1)}35%{transform:scale(1.22)}65%{transform:scale(.94)}100%{transform:scale(1)}}
+#sb-logo.busy{animation:sb-pulse 1s ease-in-out infinite}
+@keyframes sb-pulse{50%{box-shadow:0 0 0 6px rgba(217,119,6,.28),0 2px 8px rgba(0,0,0,.3)}}
+/* collapsed: kedua badge turun satu per satu masuk ke logo */
+#sb-dock.sb-collapsed #sync-badge{transform:translateY(40px) scale(.2);opacity:0;pointer-events:none;transition-delay:0s}
+#sb-dock.sb-collapsed #lock-btn{transform:translateY(76px) scale(.2);opacity:0;pointer-events:none;transition-delay:.14s}
+html body:has(#modal-input.open) #sb-dock,
+html body:has(#modal-edit.open) #sb-dock{z-index:150!important}
+@media (max-width:767px){
+  html body:has(#modal-input.open) #sb-dock,
+  html body:has(#modal-edit.open) #sb-dock{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  #sb-dock #lock-btn,#sb-dock #sync-badge{transition-duration:.01s;transition-delay:0s!important}
+  #sb-logo.pop,#sb-logo.busy{animation:none}
 }
 </style>
 </head>
@@ -2905,6 +2932,13 @@ function updateSyncBadge() {
   else if (_lastError)    { txt = '⚠ Belum tersinkron — klik untuk coba lagi'; col = '#dc2626'; }
   else                    { txt = '☁ Tersinkron';                    col = '#16a34a'; }
   el.textContent = txt; el.style.background = col;
+  const lg = document.getElementById('sb-logo');
+  if (lg) {
+    lg.style.background = col;
+    lg.textContent = _lastError ? '⚠' : (!_serverReady || _pending > 0) ? '⏳' : '☁';
+    lg.classList.toggle('busy', _pending > 0);
+  }
+  if (window._sbDock) window._sbDock.onState(!!_lastError, _serverReady);
 }
 function manualSync() {
   if (!_serverReady) { location.reload(); return; }
@@ -6665,22 +6699,59 @@ function confirmDuplicate() {
 
 /* INIT */
 (function(){
-  const b = document.createElement('div');
-  b.id = 'sync-badge';
-  b.onclick = manualSync;
-  b.title = 'Klik untuk ambil data terbaru dari Google Sheet';
-  b.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:9998;color:#fff;font:600 12px sans-serif;padding:5px 10px;border-radius:14px;cursor:pointer;opacity:.92;box-shadow:0 2px 6px rgba(0,0,0,.25)';
-  document.body.appendChild(b);
-  updateSyncBadge();
-})();
-(function(){
+  const dock = document.createElement('div');
+  dock.id = 'sb-dock';
+
   const k = document.createElement('div');
   k.id = 'lock-btn';
   k.textContent = '🔒 Kunci v13.5';
   k.onclick = lockApp;
   k.title = 'Logout & hapus cache data di perangkat ini';
-  k.style.cssText = 'position:fixed;left:10px;bottom:42px;z-index:9998;color:#fff;background:#475569;font:600 12px sans-serif;padding:5px 10px;border-radius:14px;cursor:pointer;opacity:.92;box-shadow:0 2px 6px rgba(0,0,0,.25)';
-  document.body.appendChild(k);
+  k.style.cssText = 'color:#fff;background:#475569;font:600 12px sans-serif;padding:5px 10px;border-radius:14px;cursor:pointer;opacity:.92;box-shadow:0 2px 6px rgba(0,0,0,.25)';
+
+  const b = document.createElement('div');
+  b.id = 'sync-badge';
+  b.onclick = manualSync;
+  b.title = 'Klik untuk ambil data terbaru dari Google Sheet';
+  b.style.cssText = 'color:#fff;font:600 12px sans-serif;padding:5px 10px;border-radius:14px;cursor:pointer;opacity:.92;box-shadow:0 2px 6px rgba(0,0,0,.25)';
+
+  const logo = document.createElement('div');
+  logo.id = 'sb-logo';
+  logo.textContent = '☁';
+  logo.title = 'Status sync & Kunci';
+
+  dock.appendChild(k); dock.appendChild(b); dock.appendChild(logo);
+  document.body.appendChild(dock);
+
+  let timer = null, started = false;
+  const HIDE_MS = 2000;
+  function collapse() {
+    clearTimeout(timer);
+    if (dock.classList.contains('sb-collapsed')) return;
+    dock.classList.add('sb-collapsed');
+    setTimeout(() => { logo.classList.add('pop'); setTimeout(() => logo.classList.remove('pop'), 480); }, 520);
+  }
+  function expand(autoHide) {
+    clearTimeout(timer);
+    dock.classList.remove('sb-collapsed');
+    if (autoHide) timer = setTimeout(collapse, HIDE_MS);
+  }
+  logo.onclick = function () {
+    if (dock.classList.contains('sb-collapsed')) expand(true); else collapse();
+  };
+  // Selama user menyentuh badge, jangan menutup dulu
+  ['pointerenter','pointerdown','touchstart'].forEach(ev => dock.addEventListener(ev, () => {
+    if (!dock.classList.contains('sb-collapsed')) { clearTimeout(timer); timer = setTimeout(collapse, HIDE_MS + 1500); }
+  }, { passive: true }));
+
+  window._sbDock = {
+    // Dipanggil updateSyncBadge: mulai hitung 2 detik setelah data siap; kalau error, tetap terbuka supaya terlihat
+    onState(err, ready) {
+      if (err) { expand(false); return; }
+      if (ready && !started) { started = true; expand(true); }
+    }
+  };
+  updateSyncBadge();
 })();
 
 /* ── Sinkron padding-top hasil dengan tinggi hero yang menempel di bawah nav ── */
@@ -8011,7 +8082,7 @@ function toggleNavBar() {
     </div>
 
     <button class="settings-save-btn" onclick="saveAppSettings()">💾 Simpan Pengaturan</button>
-    <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:10px">Build 2026-12-21-e</div>
+    <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:10px">v13.5 · Build 2026-12-22-a</div>
   </div>
 </div>
 <script>
