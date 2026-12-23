@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>SWBX</title>
-<meta name="app-build" content="2026-12-22-e">
+<meta name="app-build" content="2026-12-22-f">
 <!-- PWA: SWBX -->
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -2409,7 +2409,7 @@ let _hubSelectedGroups = new Set();
 let _showInactive = false;
 
 /* ════════════════════════════════════════
-   BUILT-IN MODELS (tidak bisa dihapus)
+   BUILT-IN MODELS (tidak bisa dihapus, tapi rumus & namanya bisa diubah lewat ✏️ di daftar Model)
 ════════════════════════════════════════ */
 const BUILTIN_MODELS = [
   { name: 'B1',
@@ -2985,18 +2985,24 @@ async function initFromServer() {
   }
 }
 function getAllModels() {
-  // Model bawaan boleh diubah rumusnya: perubahan disimpan sebagai "override"
-  // (record kustom dengan nama yang sama dengan model bawaan). Reset = hapus override.
+  // Model bawaan boleh diubah rumus DAN namanya:
+  //  • ubah rumus → "override": record kustom dengan nama yang sama dengan model bawaan (Reset = hapus override)
+  //  • ganti nama → record penanda {name: <nama bawaan>, formulaL: '__RENAMED__', formulaP: <nama baru>}
+  //    yang menyembunyikan model bawaan asli, + 1 record kustom biasa dengan nama baru.
+  const RN = '__RENAMED__';
   const customs = loadCustomModels();
-  const ov = new Map(customs.map(c => [c.name, c]));
+  const ov = new Map(customs.filter(c => c.formulaL !== RN).map(c => [c.name, c]));
+  const renamed = new Map(customs.filter(c => c.formulaL === RN).map(c => [c.name, c.formulaP]));   // nama bawaan → nama baru
+  const renamedFrom = new Map([...renamed].map(([o, n]) => [n, o]));                                  // nama baru → nama bawaan
   const builtinNames = new Set(BUILTIN_MODELS.map(b => b.name));
-  const out = BUILTIN_MODELS.map(m => {
+  const out = BUILTIN_MODELS.filter(m => !renamed.has(m.name)).map(m => {
     const o = ov.get(m.name);
     return o
       ? { name: m.name, formulaL: o.formulaL || '', formulaP: o.formulaP || '', builtin: true, overridden: true }
       : { ...m, builtin: true, overridden: false };
   });
-  customs.filter(c => !builtinNames.has(c.name)).forEach(c => out.push({ ...c, builtin: false }));
+  customs.filter(c => c.formulaL !== RN && !builtinNames.has(c.name))
+         .forEach(c => out.push({ ...c, builtin: false, renamedFrom: renamedFrom.get(c.name) || '' }));
   return out;
 }
 function isBuiltinName(name) { return BUILTIN_MODELS.some(b => b.name === name); }
@@ -4083,8 +4089,9 @@ function renderModelList() {
         <div class="model-name">${m.name}</div>
         <div class="model-formula-preview">${m.formulaL ? 'L: ' + m.formulaL : 'Rumus belum diisi'}</div>
       </div>
-      <span class="model-tag ${m.builtin ? 'builtin' : 'custom'}">${m.builtin ? (m.overridden ? 'Bawaan · Diubah' : 'Bawaan') : 'Kustom'}</span>
+      <span class="model-tag ${m.builtin ? 'builtin' : 'custom'}">${m.builtin ? (m.overridden ? 'Bawaan · Diubah' : 'Bawaan') : (m.renamedFrom ? 'Bawaan · Ganti Nama' : 'Kustom')}</span>
       <button class="btn btn-ghost btn-icon btn-sm" title="Edit rumus" onclick="openEditModel('${m.name.replace(/'/g,"\\'")}')">✏️</button>
+      ${m.renamedFrom ? `<button class="btn btn-ghost btn-icon btn-sm" title="Kembalikan ke nama & rumus bawaan" onclick="restoreRenamedModel('${m.name.replace(/'/g,"\\'")}')">↺</button>` : ''}
       ${m.builtin
         ? (m.overridden ? `<button class="btn btn-ghost btn-icon btn-sm" title="Kembalikan ke rumus bawaan" onclick="resetBuiltinModel('${m.name.replace(/'/g,"\\'")}')">↺</button>` : '')
         : `<button class="btn btn-ghost btn-icon btn-sm" onclick="askDeleteModel('${m.name.replace(/'/g,"\\'")}')">🗑</button>`}
@@ -4318,9 +4325,9 @@ function openEditModel(name, viewOnly = false) {
   if (!m) return;
   _editModelName = name;
   _editModelBuiltin = viewOnly;
-  document.getElementById('modal-model-title').textContent = viewOnly ? '👁 Lihat Rumus: ' + name : (isBuiltinName(name) ? '✏️ Edit Rumus Bawaan: ' : '✏️ Edit Model: ') + name;
+  document.getElementById('modal-model-title').textContent = viewOnly ? '👁 Lihat Rumus: ' + name : (isBuiltinName(name) ? '✏️ Edit Model Bawaan: ' : '✏️ Edit Model: ') + name;
   document.getElementById('model-name-input').value = name;
-  document.getElementById('model-name-input').readOnly = true;
+  document.getElementById('model-name-input').readOnly = !!viewOnly;   // nama model boleh diganti
   
   // Parse existing formulas into tokens
   parseFormulaToTokens('l', m.formulaL || '');
@@ -4462,6 +4469,43 @@ function saveModel() {
     if (r !== null && typeof r === 'object') { showToast('Rumus P error: ' + r.error, 'error'); return; }
   }
 
+  // ── GANTI NAMA (model kustom maupun bawaan) ──
+  if (_editModelName && name !== _editModelName) {
+    const RN = '__RENAMED__', old = _editModelName, nn = normModelName(name);
+    let customs = loadCustomModels();
+    const marker = customs.find(c => c.formulaL === RN && c.formulaP === old);   // old = hasil ganti nama model bawaan
+    const origName = marker ? marker.name : '';
+    const backToOrig = !!marker && nn === normModelName(origName);
+    if (backToOrig) name = origName;
+    if (getAllModels().some(m => m.name !== old && normModelName(m.name) === nn)) { showToast('Nama model sudah ada', 'error'); return; }
+    if (!backToOrig && BUILTIN_MODELS.some(b => normModelName(b.name) === nn)) { showToast('Nama sudah dipakai model bawaan', 'error'); return; }
+    const used = countModelUsage(old);
+    if (used > 0 && !confirm('Nama model akan diganti:\n"' + old + '"\n→ "' + name + '"\n\n' + used + ' data yang memakai model ini ikut diganti namanya.\nLanjutkan?')) return;
+
+    if (isBuiltinName(old)) {                      // model bawaan → sembunyikan aslinya, buat salinan kustom bernama baru
+      customs = customs.filter(c => c.name !== old);
+      customs.push({ name: old, formulaL: RN, formulaP: name });
+      customs.push({ name, formulaL: fL, formulaP: fP });
+    } else if (backToOrig) {                       // dikembalikan ke nama bawaan
+      const bDef = BUILTIN_MODELS.find(b => b.name === origName);
+      customs = customs.filter(c => c !== marker && c.name !== old);
+      if (!bDef || fL !== bDef.formulaL || fP !== bDef.formulaP) customs.push({ name, formulaL: fL, formulaP: fP });
+    } else {
+      const idx = customs.findIndex(c => c.name === old && c.formulaL !== RN);
+      if (idx >= 0) customs[idx] = { name, formulaL: fL, formulaP: fP };
+      else customs.push({ name, formulaL: fL, formulaP: fP });
+      if (marker) marker.formulaP = name;
+    }
+    saveCustomModels(customs);
+    renameModelEverywhere(old, name);
+    closeModal('modal-model');
+    showToast(`✅ Model diganti jadi "${name}"` + (used ? ` (${used} data ikut diperbarui)` : ''), 'success');
+    renderModelList();
+    populateModelSelect();
+    renderAll();
+    return;
+  }
+
   const customs = loadCustomModels();
   if (_editModelName) {
     // Edit existing
@@ -4493,6 +4537,47 @@ function saveModel() {
 /* ════════════════════════════════════════
    RESET RUMUS MODEL BAWAAN
 ════════════════════════════════════════ */
+function countModelUsage(name) {
+  const n = normModelName(name), db = loadDB();
+  return ['PSA','PSB'].reduce((t, k) => t + (db[k] || []).filter(e => e && e.model && normModelName(e.model) === n).length, 0);
+}
+/* Ganti nama model di semua data (entry PSA/PSB) dan konfigurasi bundle yang menyebutnya */
+function renameModelEverywhere(oldName, newName) {
+  const n = normModelName(oldName);
+  const db = loadDB(); let changed = 0;
+  ['PSA','PSB'].forEach(k => (db[k] || []).forEach(e => {
+    if (e && e.model && normModelName(e.model) === n) { e.model = newName; changed++; }
+  }));
+  if (changed) saveDB(db);
+  try {
+    const cfgs = loadBundleConfigs(); let cc = false;
+    cfgs.forEach(c => {
+      const lm = _asArr(c.linkedModels);
+      if (lm.some(l => normModelName(l) === n)) { c.linkedModels = lm.map(l => normModelName(l) === n ? newName : l); cc = true; }
+      const mb = _asArr(c.members);
+      mb.forEach(m => { if (m && normModelName(m.role) === n) { m.role = newName; cc = true; } });
+      if (cc && mb.length) c.members = mb;
+    });
+    if (cc) saveBundleConfigs(cfgs);
+  } catch (e) { console.error(e); }
+  return changed;
+}
+/* ↺ Kembalikan model bawaan yang sudah diganti namanya */
+function restoreRenamedModel(name) {
+  const RN = '__RENAMED__';
+  const customs = loadCustomModels();
+  const marker = customs.find(c => c.formulaL === RN && c.formulaP === name);
+  if (!marker) return;
+  const used = countModelUsage(name);
+  if (!confirm('Kembalikan "' + name + '" ke model bawaan "' + marker.name + '" (nama & rumus asli)?' + (used ? '\n' + used + ' data ikut diganti ke nama bawaan.' : ''))) return;
+  saveCustomModels(customs.filter(c => c !== marker && c.name !== name));
+  renameModelEverywhere(name, marker.name);
+  showToast('Dikembalikan ke "' + marker.name + '"', 'success');
+  renderModelList();
+  populateModelSelect();
+  renderAll();
+}
+
 function resetBuiltinModel(name) {
   if (!isBuiltinName(name)) return;
   if (!confirm('Kembalikan rumus "' + name + '" ke rumus bawaan?')) return;
@@ -4514,7 +4599,7 @@ function askDeleteModel(name) {
 }
 function confirmDeleteModel() {
   if (!_delModelName) return;
-  const customs = loadCustomModels().filter(m => m.name !== _delModelName);
+  const customs = loadCustomModels().filter(m => m.name !== _delModelName && !(m.formulaL === '__RENAMED__' && m.formulaP === _delModelName));
   saveCustomModels(customs);
   closeModal('modal-delete-model');
   showToast(`Model dihapus`, 'error');
@@ -8040,7 +8125,7 @@ function toggleNavBar() {
     </div>
 
     <button class="settings-save-btn" onclick="saveAppSettings()">💾 Simpan Pengaturan</button>
-    <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:10px">Build 2026-12-22-e</div>
+    <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:10px">Build 2026-12-22-f</div>
   </div>
 </div>
 <script>
