@@ -1055,6 +1055,23 @@ html body:has(#modal-edit.open) #lock-btn{z-index:150!important}
 .tsw.on::after{content:"ON";right:auto;left:8px}
 .tsw.on i{transform:translateX(22px)}
 .dd-switch{justify-content:space-between}
+
+/* ═══ DRAG & DROP KOLOM TABEL ═══ */
+.col-drag-active,.col-drag-active *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+th.col-dragging{opacity:.4}
+th.col-drop-left{box-shadow:inset 4px 0 0 var(--psa)}
+th.col-drop-right{box-shadow:inset -4px 0 0 var(--psa)}
+.col-ghost{position:fixed;z-index:600;pointer-events:none;background:var(--psa);color:#fff;font-size:12px;font-weight:700;padding:7px 14px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.3);transform:translate(-50%,-130%);white-space:nowrap}
+.col-reset-bar{display:none;justify-content:flex-end;padding:0 0 6px}
+.col-reset-bar.show{display:flex}
+#modal-colmove .colmove-box{background:var(--surface);color:var(--text);border-radius:16px;width:min(92vw,420px);padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.35);animation:slideUp .2s ease}
+#modal-colmove .cm-title{font-size:17px;font-weight:700;margin-bottom:8px}
+#modal-colmove .cm-desc{font-size:14px;color:var(--text2);line-height:1.5;margin-bottom:12px}
+#modal-colmove .cm-desc b{color:var(--text)}
+#modal-colmove .cm-preview{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:16px}
+#modal-colmove .cm-chip{font-size:11px;font-weight:700;padding:4px 8px;border-radius:6px;background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
+#modal-colmove .cm-chip.moved{background:var(--psa);color:#fff;border-color:var(--psa)}
+#modal-colmove .cm-foot{display:flex;gap:10px;justify-content:flex-end}
 </style>
 </head>
 <body>
@@ -8533,6 +8550,197 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
 }
+</script>
+
+<script>
+/* ═══════════════════════════════════════════
+   DRAG & DROP KOLOM TABEL (PSA / PSB / ALL)
+   - Mouse: tahan & geser header. Sentuh: tekan lama (±0,35 dtk) lalu geser.
+   - Kolom pertama (#/checkbox) & terakhir (aksi) terkunci.
+   - Ada modal konfirmasi sebelum kolom benar-benar dipindah.
+   - Urutan disimpan di localStorage per tabel.
+═══════════════════════════════════════════ */
+(function(){
+  const CFG = [{cat:'PSA',tbody:'tbody-psa'},{cat:'PSB',tbody:'tbody-psb'},{cat:'ALL',tbody:'tbody-all'}];
+  const LSK = c => 'colOrder_v1_' + c;
+  const T = {};
+  let justDragged = false, pending = null;
+
+  const isDefault = o => o.every((v,i)=>v===i);
+  function loadOrder(cat,n){
+    try{
+      const a = JSON.parse(localStorage.getItem(LSK(cat))||'null');
+      if(Array.isArray(a) && a.length===n && [...a].sort((x,y)=>x-y).every((v,i)=>v===i)) return a;
+    }catch(e){}
+    return Array.from({length:n},(_,i)=>i);
+  }
+  function saveOrder(cat,o){ try{ localStorage.setItem(LSK(cat),JSON.stringify(o)); }catch(e){} }
+
+  function colName(th){
+    if(th.dataset.cname) return th.dataset.cname;
+    const c = th.cloneNode(true);
+    c.querySelectorAll('.ukuran-popup,.uk-reset-icon,.ukuran-sort-tag,input').forEach(x=>x.remove());
+    const n = c.textContent.replace(/\s+/g,' ').trim();
+    th.dataset.cname = n || 'Kolom';
+    return th.dataset.cname;
+  }
+
+  function applyHead(t){ t.order.forEach((ci,pos)=>{ const th=t.ths[ci]; if(t.row.children[pos]!==th) t.row.appendChild(th); }); }
+  function applyRow(t,tr){
+    const c = Array.from(tr.children);
+    if(c.length!==t.n) return;                       // baris kosong / colspan → lewati
+    if(c.some(x=>x.dataset.ci===undefined)) c.forEach((x,i)=>x.dataset.ci=i); // baris baru = urutan asli
+    t.order.forEach((ci,pos)=>{
+      const cell = c.find(x=>+x.dataset.ci===ci);
+      if(cell && tr.children[pos]!==cell) tr.appendChild(cell);
+    });
+  }
+  function applyAll(t){ applyHead(t); Array.from(t.tb.rows).forEach(r=>applyRow(t,r)); updateReset(t); }
+  function updateReset(t){ t.resetBar.classList.toggle('show', !isDefault(t.order)); }
+
+  /* ── Modal konfirmasi ── */
+  function ensureModal(){
+    let m = document.getElementById('modal-colmove');
+    if(m) return m;
+    m = document.createElement('div');
+    m.className = 'modal-bg'; m.id = 'modal-colmove';
+    m.style.cssText = 'align-items:center;z-index:500';
+    m.innerHTML = '<div class="colmove-box"><div class="cm-title" id="cm-title"></div><div class="cm-desc" id="cm-desc"></div><div class="cm-preview" id="cm-preview"></div><div class="cm-foot"><button class="btn btn-ghost" id="cm-cancel">Batal</button><button class="btn btn-primary" id="cm-ok">Ya, Pindahkan</button></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click',e=>{ if(e.target===m) closeCM(); });
+    m.querySelector('#cm-cancel').onclick = closeCM;
+    m.querySelector('#cm-ok').onclick = ()=>{
+      if(pending){ const p=pending; p.t.order=p.newOrder; saveOrder(p.t.cat,p.newOrder); applyAll(p.t); }
+      closeCM();
+    };
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape' && m.classList.contains('open')) closeCM(); });
+    return m;
+  }
+  function closeCM(){ pending=null; const m=document.getElementById('modal-colmove'); if(m) m.classList.remove('open'); }
+  function openCM(t,ci,targetCi,side,newOrder){
+    const m = ensureModal();
+    pending = {t,newOrder};
+    const a = colName(t.ths[ci]), b = colName(t.ths[targetCi]);
+    m.querySelector('#cm-title').textContent = 'Pindahkan kolom?';
+    m.querySelector('#cm-desc').innerHTML = 'Kolom <b>'+esc(a)+'</b> akan dipindah ke sebelah '+(side==='before'?'<b>kiri</b>':'<b>kanan</b>')+' kolom <b>'+esc(b)+'</b>.';
+    m.querySelector('#cm-preview').innerHTML = newOrder.map(i=>{
+      const nm = colName(t.ths[i]) || '·';
+      return '<span class="cm-chip'+(i===ci?' moved':'')+'">'+esc(nm==='Kolom'?'·':nm)+'</span>';
+    }).join('');
+    m.classList.add('open');
+  }
+  function esc(x){ return String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+  /* ── Drag logic (pointer events: mouse + sentuh) ── */
+  function onDown(e,t){
+    if(e.pointerType==='mouse' && e.button!==0) return;
+    if(e.target.closest('.ukuran-popup,input,button,select')) return;
+    const th = e.target.closest('th');
+    if(!th || th.parentNode!==t.row) return;
+    const ci = +th.dataset.ci;
+    if(ci===0 || ci===t.n-1) return;                 // kolom terkunci
+    const touch = e.pointerType!=='mouse';
+    const sx=e.clientX, sy=e.clientY;
+    let active=false, timer=null, ghost=null, tgt=null, side=null, scrollV=0, raf=0, lx=sx, ly=sy;
+    const wrap = t.table.closest('.table-wrap');
+
+    function activate(){
+      active=true;
+      document.body.classList.add('col-drag-active');
+      th.classList.add('col-dragging');
+      ghost = document.createElement('div'); ghost.className='col-ghost'; ghost.textContent = colName(th);
+      document.body.appendChild(ghost); moveGhost(lx,ly);
+      if(navigator.vibrate) try{navigator.vibrate(15);}catch(_){}
+      loop();
+    }
+    function moveGhost(x,y){ if(ghost){ ghost.style.left=x+'px'; ghost.style.top=y+'px'; } }
+    function clearMark(){ t.ths.forEach(h=>h.classList.remove('col-drop-left','col-drop-right')); }
+    function updateTarget(x,y){
+      clearMark(); tgt=null; side=null;
+      const el = document.elementFromPoint(x,y);
+      const h = el && el.closest ? el.closest('th') : null;
+      if(!h || h.parentNode!==t.row || h===th) return;
+      const hc = +h.dataset.ci;
+      if(hc===0 || hc===t.n-1) return;
+      const r = h.getBoundingClientRect();
+      side = x < r.left + r.width/2 ? 'before' : 'after';
+      tgt = h; h.classList.add(side==='before'?'col-drop-left':'col-drop-right');
+    }
+    function loop(){
+      if(!active) return;
+      if(scrollV && wrap){ wrap.scrollLeft += scrollV; updateTarget(lx,ly); }
+      raf = requestAnimationFrame(loop);
+    }
+    function onMove(ev){
+      lx=ev.clientX; ly=ev.clientY;
+      if(!active){
+        const d = Math.hypot(lx-sx,ly-sy);
+        if(touch){ if(d>8){ cleanup(); } return; }   // geser sebelum long-press = scroll biasa
+        if(d>6) activate(); else return;
+      }
+      ev.preventDefault && ev.cancelable && ev.preventDefault();
+      moveGhost(lx,ly);
+      if(wrap){ const r=wrap.getBoundingClientRect(); scrollV = lx<r.left+40 ? -12 : (lx>r.right-40 ? 12 : 0); }
+      updateTarget(lx,ly);
+    }
+    function onTouchMove(ev){ if(active && ev.cancelable) ev.preventDefault(); }
+    function onCtx(ev){ ev.preventDefault(); }
+    function finish(ev){
+      const wasActive = active, tg=tgt, sd=side;
+      cleanup();
+      if(wasActive){
+        justDragged = true; setTimeout(()=>{justDragged=false;},80);
+        if(tg){
+          const tc = +tg.dataset.ci;
+          const o = t.order.filter(x=>x!==ci);
+          let idx = o.indexOf(tc); if(sd==='after') idx++;
+          o.splice(idx,0,ci);
+          if(!o.every((v,i)=>v===t.order[i])) openCM(t,ci,tc,sd,o);
+        }
+      }
+    }
+    function cleanup(){
+      clearTimeout(timer); cancelAnimationFrame(raf);
+      document.removeEventListener('pointermove',onMove);
+      document.removeEventListener('pointerup',finish);
+      document.removeEventListener('pointercancel',cleanup);
+      document.removeEventListener('touchmove',onTouchMove);
+      document.removeEventListener('contextmenu',onCtx,true);
+      if(ghost) ghost.remove(); ghost=null;
+      clearMark(); th.classList.remove('col-dragging');
+      document.body.classList.remove('col-drag-active');
+      active=false;
+    }
+    document.addEventListener('pointermove',onMove,{passive:false});
+    document.addEventListener('pointerup',finish);
+    document.addEventListener('pointercancel',cleanup);
+    if(touch){
+      document.addEventListener('touchmove',onTouchMove,{passive:false});
+      document.addEventListener('contextmenu',onCtx,true);
+      timer = setTimeout(activate,350);
+    }
+  }
+
+  function init(cfg){
+    const tb = document.getElementById(cfg.tbody); if(!tb) return;
+    const table = tb.closest('table'); const row = table.querySelector('thead tr');
+    const ths = Array.from(row.children); ths.forEach((h,i)=>h.dataset.ci=i);
+    const t = {cat:cfg.cat,table,row,ths,tb,n:ths.length};
+    t.order = loadOrder(cfg.cat,t.n);
+    // tombol reset
+    const wrap = table.closest('.table-wrap');
+    t.resetBar = document.createElement('div'); t.resetBar.className='col-reset-bar';
+    t.resetBar.innerHTML = '<button class="btn btn-ghost btn-sm" type="button">↺ Reset urutan kolom</button>';
+    t.resetBar.firstChild.onclick = ()=>{ t.order=Array.from({length:t.n},(_,i)=>i); saveOrder(cfg.cat,t.order); applyAll(t); };
+    wrap.parentNode.insertBefore(t.resetBar,wrap);
+    T[cfg.cat]=t;
+    applyAll(t);
+    new MutationObserver(()=>Array.from(tb.rows).forEach(r=>applyRow(t,r))).observe(tb,{childList:true});
+    row.addEventListener('pointerdown',e=>onDown(e,t));
+    row.addEventListener('click',e=>{ if(justDragged){ e.stopPropagation(); e.preventDefault(); } },true);
+  }
+  CFG.forEach(init);
+})();
 </script>
 </body>
 </html>
