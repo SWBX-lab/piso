@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>SWBX</title>
-<meta name="app-build" content="2026-12-22-g">
+<meta name="app-build" content="2026-12-22-h">
 <!-- PWA: SWBX -->
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -1418,6 +1418,26 @@ html body:has(#modal-edit.open) #lock-btn{z-index:150!important}
         </div>
         <div id="papan-note" style="font-size:12px;color:var(--text2);margin-top:8px"></div>
       </div>
+      <div id="thr-box" style="border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:14px;background:var(--surface2)">
+        <div style="font-weight:700;font-size:14px;margin-bottom:8px">🔪 Threshold BOTTOM <span style="font-weight:600;font-size:12px;color:var(--text3)">(TOP BOTTOM BIASA → BOTTOM utuh atau A + B)</span></div>
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;margin:0">
+            Maks L sheet
+            <input type="number" id="thr-max-l" min="1" max="999" step="0.5" oninput="onThrInput()" style="width:74px;padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-weight:700"> cm
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;margin:0">
+            Maks P sheet
+            <input type="number" id="thr-max-p" min="1" max="999" step="0.5" oninput="onThrInput()" style="width:74px;padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-weight:700"> cm
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;margin:0">
+            Pecah jika T ≥
+            <input type="number" id="thr-max-t" min="1" max="999" step="0.5" oninput="onThrInput()" style="width:74px;padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-weight:700"> cm
+          </label>
+          <button class="btn btn-primary btn-sm" id="thr-save-btn" onclick="askSaveThreshold()" disabled>💾 Simpan</button>
+          <button class="btn btn-ghost btn-sm" id="thr-cancel-btn" onclick="cancelThrEdit()" style="display:none">Batal</button>
+        </div>
+        <div id="thr-note" style="font-size:12px;color:var(--text2);margin-top:8px"></div>
+      </div>
       <div style="background:var(--orange-light);border:1px solid #FFD5A8;border-radius:var(--radius-sm);padding:11px 13px;margin-bottom:14px;font-size:13px;color:var(--orange);font-weight:600">
         💡 Rumus model bawaan bisa diubah (tombol ✏️) dan dikembalikan ke rumus awal (tombol ↺), tapi modelnya tidak bisa dihapus. Model kustom yang kamu tambahkan bisa diedit atau dihapus.
       </div>
@@ -2107,6 +2127,28 @@ html body:has(#modal-edit.open) #lock-btn{z-index:150!important}
 </div>
 
 <!-- ═══════════════════════════════
+     MODAL: KONFIRMASI SIMPAN THRESHOLD BOTTOM
+═══════════════════════════════ -->
+<div class="modal-bg" id="modal-threshold-confirm">
+  <div class="modal" style="height:auto;max-height:90vh">
+    <div class="modal-head">
+      <div class="modal-handle"></div>
+      <div class="modal-title">Simpan Threshold BOTTOM?</div>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--text2);font-size:14px;margin:0 0 10px">Pengaturan ini <strong>berlaku untuk semua user</strong> dan dipakai untuk menentukan BOTTOM diproduksi 1 pisau atau dipecah jadi A + B pada input berikutnya. Data yang sudah tersimpan tidak berubah.</p>
+      <div id="thr-confirm-rows" style="display:flex;flex-direction:column;gap:6px;font-size:14px"></div>
+    </div>
+    <div class="modal-foot">
+      <div class="btn-row">
+        <button class="btn btn-success" style="flex:1" onclick="confirmSaveThreshold()">✅ Ya, Simpan</button>
+        <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-threshold-confirm')">Batal</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
      MODAL: CLEAR ALL
 ═══════════════════════════════ -->
 <div class="modal-bg" id="modal-clear-all">
@@ -2501,9 +2543,15 @@ const BUILTIN_MODELS = [
    User cukup input "TOP BOTTOM BIASA - TOP"; BOTTOM otomatis masuk ke ✦ Item Tambahan:
      • muat di mesin  → "TOP BOTTOM BIASA - BOTTOM" (1 pisau)
      • melewati batas → "BOTTOM (A)" + "BOTTOM (B)" (2 pisau)
-   Ubah angka di bawah ini kalau kapasitas meja pond / sheet maksimal berubah.
+   Angka batas diatur lewat menu Model & Rumus (🔪 Threshold BOTTOM), disimpan di server untuk semua user.
 ════════════════════════════════════════ */
-const BOTTOM_THRESHOLD = { maxL: 85, maxP: 90, maxT: 20 };   // cm: MAX_L_SHEET, MAX_P_SHEET, batas tinggi T (T ≥ maxT → pecah)
+const BOTTOM_THRESHOLD_DEFAULT = { maxL: 85, maxP: 90, maxT: 20 };   // cm — nilai awal bila belum pernah diatur
+/* Nilai aktif disimpan di Settings (Google Sheet) → sama untuk semua user. Diubah di menu Model & Rumus → 🔪 Threshold BOTTOM. */
+function getBottomThreshold() {
+  const o = getSettingsObj();
+  const f = (v, d) => { v = Number(v); return (isFinite(v) && v > 0) ? v : d; };
+  return { maxL: f(o.thrMaxL, BOTTOM_THRESHOLD_DEFAULT.maxL), maxP: f(o.thrMaxP, BOTTOM_THRESHOLD_DEFAULT.maxP), maxT: f(o.thrMaxT, BOTTOM_THRESHOLD_DEFAULT.maxT) };
+}
 const BOTTOM_ROLE = {
   biasa: 'TOP BOTTOM BIASA - BOTTOM',
   a:     'TOP BOTTOM SIZE BESAR - BOTTOM (A)',
@@ -2520,10 +2568,11 @@ function _roleName(constName) {
 /* null = ukuran belum lengkap */
 function bottomThreshold(P, L, T) {
   if (!(P > 0 && L > 0 && T > 0)) return null;
+  const TH = getBottomThreshold();
   const lb = round2(L + 2 * T), pb = round2(P + 2 * T), why = [];
-  if (lb > BOTTOM_THRESHOLD.maxL) why.push('L+2T = ' + lb + ' > ' + BOTTOM_THRESHOLD.maxL);
-  if (pb > BOTTOM_THRESHOLD.maxP) why.push('P+2T = ' + pb + ' > ' + BOTTOM_THRESHOLD.maxP);
-  if (T >= BOTTOM_THRESHOLD.maxT) why.push('T = ' + T + ' ≥ ' + BOTTOM_THRESHOLD.maxT);
+  if (lb > TH.maxL) why.push('L+2T = ' + lb + ' > ' + TH.maxL);
+  if (pb > TH.maxP) why.push('P+2T = ' + pb + ' > ' + TH.maxP);
+  if (T >= TH.maxT) why.push('T = ' + T + ' ≥ ' + TH.maxT);
   return { split: why.length > 0, lb, pb, T, why };
 }
 function _curDims() {
@@ -2558,6 +2607,7 @@ function refreshBottomThreshold() {
   updateExtraLinkNote();
 }
 function thresholdNoteHtml() {
+  const TH = getBottomThreshold();
   const [P, L, T] = _curDims();
   const d = bottomThreshold(P, L, T);
   if (!d) return '';
@@ -2566,7 +2616,7 @@ function thresholdNoteHtml() {
   const mainIsBottom = normModelName(document.getElementById('inp-model').value) === nb;
   let h = '';
   if (linked.includes(na)) h = '<br>🔪 <b>Threshold:</b> BOTTOM dipecah jadi <b>(A) + (B)</b> — 2 pisau (' + d.why.join('; ') + ')';
-  else if (linked.includes(nb)) h = '<br>🔪 <b>Threshold:</b> BOTTOM tetap <b>1 pisau</b> (L+2T = ' + d.lb + ' ≤ ' + BOTTOM_THRESHOLD.maxL + '; P+2T = ' + d.pb + ' ≤ ' + BOTTOM_THRESHOLD.maxP + '; T = ' + T + ' < ' + BOTTOM_THRESHOLD.maxT + ')';
+  else if (linked.includes(nb)) h = '<br>🔪 <b>Threshold:</b> BOTTOM tetap <b>1 pisau</b> (L+2T = ' + d.lb + ' ≤ ' + TH.maxL + '; P+2T = ' + d.pb + ' ≤ ' + TH.maxP + '; T = ' + T + ' < ' + TH.maxT + ')';
   if (mainIsBottom && d.split) h += '<br>⚠ Ukuran ini melewati threshold: BOTTOM sebaiknya 2 pisau (A + B). Pilih <b>TOP BOTTOM BIASA - TOP</b> sebagai model utama supaya BOTTOM dipecah otomatis.';
   return h;
 }
@@ -3200,6 +3250,50 @@ function updatePapanUI() {
     ? `Tiap sisi ada lebihan ${round2(st.margin)} cm → ukuran pisau = sheet + ${round2(st.margin*2)} cm pada L dan P. Dipakai untuk "Sheet Pisau" dan penentuan kategori PSA/PSB.`
     : 'Papan tidak dipakai → ukuran pisau = ukuran sheet (tanpa lebihan). Kategori PSA/PSB ikut dihitung tanpa lebihan.';
   document.querySelectorAll('.pisau-suffix').forEach(el => el.textContent = pisauSuffix());
+  try { updateThresholdUI(); } catch (e) {}
+}
+
+/* ── Threshold BOTTOM: UI di Model & Rumus (simpan ke server setelah konfirmasi) ── */
+let _thrDirty = false;
+function _thrRead() {
+  const v = id => parseFloat(document.getElementById(id).value);
+  return { maxL: v('thr-max-l'), maxP: v('thr-max-p'), maxT: v('thr-max-t') };
+}
+function _thrValid(t) { return [t.maxL, t.maxP, t.maxT].every(x => isFinite(x) && x > 0 && x <= 999); }
+function updateThresholdUI() {
+  const box = document.getElementById('thr-box'); if (!box) return;
+  const t = getBottomThreshold();
+  if (!_thrDirty) {
+    [['thr-max-l', t.maxL], ['thr-max-p', t.maxP], ['thr-max-t', t.maxT]].forEach(([id, val]) => {
+      const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = val;
+    });
+  }
+  const sv = document.getElementById('thr-save-btn'), cn = document.getElementById('thr-cancel-btn');
+  if (sv) sv.disabled = !_thrDirty;
+  if (cn) cn.style.display = _thrDirty ? '' : 'none';
+  const note = document.getElementById('thr-note');
+  if (note) note.textContent = `BOTTOM dipecah jadi (A) + (B) bila L+2T > ${t.maxL} cm, atau P+2T > ${t.maxP} cm, atau T ≥ ${t.maxT} cm. Selain itu tetap 1 pisau. Pengaturan ini berlaku untuk semua user.`;
+}
+function onThrInput() { _thrDirty = true; updateThresholdUI(); }
+function cancelThrEdit() { _thrDirty = false; updateThresholdUI(); }
+function askSaveThreshold() {
+  const n = _thrRead(), o = getBottomThreshold();
+  if (!_thrValid(n)) { showToast('Isi angka threshold dengan benar (1–999 cm)', 'error'); return; }
+  if (n.maxL === o.maxL && n.maxP === o.maxP && n.maxT === o.maxT) { _thrDirty = false; updateThresholdUI(); showToast('Tidak ada perubahan', 'success'); return; }
+  const row = (lbl, a, b) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2)"><span>${lbl}</span><span><span style="color:var(--text3)">${a}</span> → <b${a !== b ? ' style="color:var(--orange)"' : ''}>${b}</b> cm</span></div>`;
+  document.getElementById('thr-confirm-rows').innerHTML =
+    row('Maks L sheet (L+2T)', o.maxL, n.maxL) + row('Maks P sheet (P+2T)', o.maxP, n.maxP) + row('Pecah jika T ≥', o.maxT, n.maxT);
+  document.getElementById('modal-threshold-confirm').classList.add('open');
+}
+function confirmSaveThreshold() {
+  const n = _thrRead();
+  if (!_thrValid(n)) { closeModal('modal-threshold-confirm'); showToast('Angka threshold tidak valid', 'error'); return; }
+  mergeSettings({ thrMaxL: n.maxL, thrMaxP: n.maxP, thrMaxT: n.maxT });
+  _thrDirty = false;
+  closeModal('modal-threshold-confirm');
+  updateThresholdUI();
+  if (typeof calcSheet === 'function') { try { calcSheet(); } catch (e) {} }
+  showToast(`✅ Threshold BOTTOM disimpan (L ${n.maxL} · P ${n.maxP} · T ≥ ${n.maxT}) — berlaku untuk semua user`, 'success');
 }
 
 function getSettingsObj() {
@@ -8205,7 +8299,7 @@ function toggleNavBar() {
     </div>
 
     <button class="settings-save-btn" onclick="saveAppSettings()">💾 Simpan Pengaturan</button>
-    <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:10px">Build 2026-12-22-g</div>
+    <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:10px">Build 2026-12-22-h</div>
   </div>
 </div>
 <script>
