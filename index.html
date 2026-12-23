@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>SWBX</title>
-<meta name="app-build" content="2026-12-22-k">
+<meta name="app-build" content="2026-12-22-l">
 <!-- PWA: SWBX -->
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -1079,6 +1079,22 @@ th.col-drop-right{box-shadow:inset -4px 0 0 var(--psa)}
 .cv-chip.cv-lock{border-style:dashed;color:var(--text3);background:transparent}
 .cv-arrow{color:var(--text3);font-size:13px}
 #btn-col-reset:disabled{opacity:.45;cursor:default}
+
+/* ═══ TEMA KARTU PENCARIAN CEPAT (20 variasi, Tailwind di-compile & di-scope ke .qsv) ═══ */
+.qsv,.qsv *{box-sizing:border-box}
+.qsv *{border-width:0;border-style:solid;border-color:#e5e7eb}
+.qsv h3,.qsv p{margin:0}
+#page-quick .qs-card.qsv,.qs-card.qsv{display:block;background:transparent;border:0;padding:0;box-shadow:none;min-height:0;color:#0f172a;text-align:left}
+.qsv .font-mono-num{font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+.qsv .qs-match-pill{display:inline-block;margin-bottom:4px}
+.qsv .qsv-copy{border:1px solid currentColor;background:transparent;color:inherit;opacity:.55;border-radius:6px;font-size:11px;line-height:1;padding:3px 5px;margin-left:6px;vertical-align:middle;cursor:pointer;text-decoration:none}
+.qs-card.qsv.psa .qsv-in>div{border-left:5px solid var(--psa)}
+.qs-card.qsv.psb .qsv-in>div{border-left:5px solid var(--psb)}
+*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }.qsv .col-span-5{grid-column:span 5/span 5}.qsv .col-span-7{grid-column:span 7/span 7}.qsv .my-2{margin-top:.5rem;margin-bottom:.5rem}.qsv .my-2\.5{margin-top:.625rem;margin-bottom:.625rem}.qsv .my-3{margin-top:.75rem;margin-bottom:.75rem}.qsv .mb-0\.5{margin-bottom:.125rem}.qsv .mb-1{margin-bottom:.25rem}.qsv .mb-1\.5{margin-bottom:.375rem}.qsv .mb-2{margin-bottom:.5rem}.qsv .mb-2\.5{margin-bottom:.625rem}.qsv .mb-3{margin-bottom:.75rem}.qsv .mt-0\.5{margin-top:.125rem}.qsv .mt-1{margin-top:.25rem}.qsv .mt-2{margin-top:.5rem}.qsv .mt-3{margin-top:.75rem}.qsv .line-clamp-1{-webkit-line-clamp:1}.qsv .line-clamp-1,.qsv .line-clamp-2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical}.qsv .line-clamp-2{-webkit-line-clamp:2}.qsv .inline-block{display:inline-block}.qsv .flex{display:flex}.qsv .inline-flex{display:inline-flex}.qsv .grid{display:grid}.qsv .h-16{height:4rem}.qsv .w-16{width:4rem}.qsv .w-3{width:.75rem}.qsv .w-full{width:100%}.qsv .min-w-0{min-width:0}.qsv .max-w-\[200px\]{max-width:200px}.qsv .flex-1{flex:1 1 0%}.qsv .shrink-0{flex-shrink:0}.qsv .grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.qsv .grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.qsv .grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.qsv .flex-col{flex-direction:column}.qsv .flex-wrap{flex-wrap:wrap}.qsv .items-start{align-items:flex-start}.qsv .items-center{align-items:center}.qsv .items-baseline{align-items:baseline}.qsv .justify-center{justify-content:center}.qsv .justify-between{justify-content:space-between}.qsv .gap-1{gap:.25rem}.qsv .gap-1\.5{gap:.375rem}.qsv .gap-2{gap:.5rem}.qsv .gap-3{gap:.75rem}.qsv .gap-4{gap:1rem}.qsv :is(.space-y-2>:not([hidden])~:not([hidden])){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.qsv :is(.divide-y>:not([hidden])~:not([hidden])){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.qsv :is(.divide-slate-100>:not([hidden])~:not([hidden])){--tw-divide-opacity:1;border-color:rgb(241 245 249/var(--tw-divide-opacity,1))}.qsv .overflow-hidden{overflow:hidden}.qsv .truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qsv .rounded{border-radius:.25rem}.qsv .rounded-2xl{border-radius:1rem}.qsv .rounded-3xl{border-radius:1.5rem}.qsv .rounded-full{border-radius:9999px}.qsv .rounded-lg{border-radius:.5rem}.qsv .rounded-md{border-radius:.375rem}.qsv .rounded-xl{border-radius:.75rem}.qsv .border{border-width:1px}.qsv .border-2{border-width:2px}.qsv .border-b{border-bottom-width:1px}.qsv .border-b-2{border-bottom-width:2px}.qsv .border-l-4{border-left-width:4px}.qsv .border-r{border-right-width:1px}.qsv .border-t{border-top-width:1px}.qsv .border-dashed{border-style:dashed}.qsv .border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138/var(--tw-border-opacity,1))}.qsv .border-amber-400{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.qsv .border-blue-200{--tw-border-opacity:1;border-color:rgb(191 219 254/var(--tw-border-opacity,1))}.qsv .border-emerald-100{--tw-border-opacity:1;border-color:rgb(209 250 229/var(--tw-border-opacity,1))}.qsv .border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208/var(--tw-border-opacity,1))}.qsv .border-indigo-100{--tw-border-opacity:1;border-color:rgb(224 231 255/var(--tw-border-opacity,1))}.qsv .border-indigo-200{--tw-border-opacity:1;border-color:rgb(199 210 254/var(--tw-border-opacity,1))}.qsv .border-rose-100{--tw-border-opacity:1;border-color:rgb(255 228 230/var(--tw-border-opacity,1))}.qsv .border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211/var(--tw-border-opacity,1))}.qsv .border-sky-100{--tw-border-opacity:1;border-color:rgb(224 242 254/var(--tw-border-opacity,1))}.qsv .border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253/var(--tw-border-opacity,1))}.qsv .border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249/var(--tw-border-opacity,1))}.qsv .border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.qsv .border-slate-200\/80{border-color:rgba(226,232,240,.8)}.qsv .border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225/var(--tw-border-opacity,1))}.qsv .border-slate-400{--tw-border-opacity:1;border-color:rgb(148 163 184/var(--tw-border-opacity,1))}.qsv .border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85/var(--tw-border-opacity,1))}.qsv .border-slate-900{--tw-border-opacity:1;border-color:rgb(15 23 42/var(--tw-border-opacity,1))}.qsv .border-zinc-200{--tw-border-opacity:1;border-color:rgb(228 228 231/var(--tw-border-opacity,1))}.qsv .border-zinc-900{--tw-border-opacity:1;border-color:rgb(24 24 27/var(--tw-border-opacity,1))}.qsv .border-l-blue-600{--tw-border-opacity:1;border-left-color:rgb(37 99 235/var(--tw-border-opacity,1))}.qsv .border-l-rose-600{--tw-border-opacity:1;border-left-color:rgb(225 29 72/var(--tw-border-opacity,1))}.qsv .bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.qsv .bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.qsv .bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255/var(--tw-bg-opacity,1))}.qsv .bg-blue-700{--tw-bg-opacity:1;background-color:rgb(29 78 216/var(--tw-bg-opacity,1))}.qsv .bg-blue-900{--tw-bg-opacity:1;background-color:rgb(30 58 138/var(--tw-bg-opacity,1))}.qsv .bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.qsv .bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.qsv .bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.qsv .bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255/var(--tw-bg-opacity,1))}.qsv .bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229/var(--tw-bg-opacity,1))}.qsv .bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.qsv .bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.qsv .bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72/var(--tw-bg-opacity,1))}.qsv .bg-rose-700{--tw-bg-opacity:1;background-color:rgb(190 18 60/var(--tw-bg-opacity,1))}.qsv .bg-rose-900{--tw-bg-opacity:1;background-color:rgb(136 19 55/var(--tw-bg-opacity,1))}.qsv .bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.qsv .bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255/var(--tw-bg-opacity,1))}.qsv .bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.qsv .bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.qsv .bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.qsv .bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.qsv .bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.qsv .bg-white\/15{background-color:hsla(0,0%,100%,.15)}.qsv .bg-yellow-400{--tw-bg-opacity:1;background-color:rgb(250 204 21/var(--tw-bg-opacity,1))}.qsv .bg-zinc-50{--tw-bg-opacity:1;background-color:rgb(250 250 250/var(--tw-bg-opacity,1))}.qsv .bg-zinc-800{--tw-bg-opacity:1;background-color:rgb(39 39 42/var(--tw-bg-opacity,1))}.qsv .bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-gradient-stops))}.qsv .from-indigo-500{--tw-gradient-from:#6366f1 var(--tw-gradient-from-position);--tw-gradient-to:rgba(99,102,241,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.qsv .from-rose-500{--tw-gradient-from:#f43f5e var(--tw-gradient-from-position);--tw-gradient-to:rgba(244,63,94,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.qsv .to-blue-600{--tw-gradient-to:#2563eb var(--tw-gradient-to-position)}.qsv .to-rose-600{--tw-gradient-to:#e11d48 var(--tw-gradient-to-position)}.qsv .p-2{padding:.5rem}.qsv .p-2\.5{padding:.625rem}.qsv .p-3{padding:.75rem}.qsv .p-3\.5{padding:.875rem}.qsv .p-4{padding:1rem}.qsv .px-1{padding-left:.25rem;padding-right:.25rem}.qsv .px-1\.5{padding-left:.375rem;padding-right:.375rem}.qsv .px-2{padding-left:.5rem;padding-right:.5rem}.qsv .px-2\.5{padding-left:.625rem;padding-right:.625rem}.qsv .px-3{padding-left:.75rem;padding-right:.75rem}.qsv .px-3\.5{padding-left:.875rem;padding-right:.875rem}.qsv .px-4{padding-left:1rem;padding-right:1rem}.qsv .py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.qsv .py-1{padding-top:.25rem;padding-bottom:.25rem}.qsv .py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.qsv .py-2{padding-top:.5rem;padding-bottom:.5rem}.qsv .py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.qsv .py-3{padding-top:.75rem;padding-bottom:.75rem}.qsv .pb-2{padding-bottom:.5rem}.qsv .pb-2\.5{padding-bottom:.625rem}.qsv .pr-2{padding-right:.5rem}.qsv .pt-1{padding-top:.25rem}.qsv .pt-2{padding-top:.5rem}.qsv .pt-2\.5{padding-top:.625rem}.qsv .text-center{text-align:center}.qsv .text-right{text-align:right}.qsv .font-sans{font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji}.qsv .text-2xl{font-size:1.5rem;line-height:2rem}.qsv .text-3xl{font-size:1.875rem;line-height:2.25rem}.qsv .text-\[10px\]{font-size:10px}.qsv .text-\[11px\]{font-size:11px}.qsv .text-base{font-size:1rem;line-height:1.5rem}.qsv .text-lg{font-size:1.125rem;line-height:1.75rem}.qsv .text-sm{font-size:.875rem;line-height:1.25rem}.qsv .text-xl{font-size:1.25rem;line-height:1.75rem}.qsv .text-xs{font-size:.75rem;line-height:1rem}.qsv .font-black{font-weight:900}.qsv .font-bold{font-weight:700}.qsv .font-extrabold{font-weight:800}.qsv .font-medium{font-weight:500}.qsv .font-normal{font-weight:400}.qsv .font-semibold{font-weight:600}.qsv .uppercase{text-transform:uppercase}.qsv .leading-none{line-height:1}.qsv .leading-snug{line-height:1.375}.qsv .leading-tight{line-height:1.25}.qsv .tracking-tight{letter-spacing:-.025em}.qsv .tracking-wide{letter-spacing:.025em}.qsv .tracking-wider{letter-spacing:.05em}.qsv .text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36/var(--tw-text-opacity,1))}.qsv .text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6/var(--tw-text-opacity,1))}.qsv .text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9/var(--tw-text-opacity,1))}.qsv .text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.qsv .text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3/var(--tw-text-opacity,1))}.qsv .text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235/var(--tw-text-opacity,1))}.qsv .text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216/var(--tw-text-opacity,1))}.qsv .text-blue-800{--tw-text-opacity:1;color:rgb(30 64 175/var(--tw-text-opacity,1))}.qsv .text-blue-950{--tw-text-opacity:1;color:rgb(23 37 84/var(--tw-text-opacity,1))}.qsv .text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.qsv .text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70/var(--tw-text-opacity,1))}.qsv .text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59/var(--tw-text-opacity,1))}.qsv .text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202/var(--tw-text-opacity,1))}.qsv .text-indigo-950{--tw-text-opacity:1;color:rgb(30 27 75/var(--tw-text-opacity,1))}.qsv .text-orange-600{--tw-text-opacity:1;color:rgb(234 88 12/var(--tw-text-opacity,1))}.qsv .text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.qsv .text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.qsv .text-rose-800{--tw-text-opacity:1;color:rgb(159 18 57/var(--tw-text-opacity,1))}.qsv .text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55/var(--tw-text-opacity,1))}.qsv .text-rose-950{--tw-text-opacity:1;color:rgb(76 5 25/var(--tw-text-opacity,1))}.qsv .text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133/var(--tw-text-opacity,1))}.qsv .text-sky-900{--tw-text-opacity:1;color:rgb(12 74 110/var(--tw-text-opacity,1))}.qsv .text-sky-950{--tw-text-opacity:1;color:rgb(8 47 73/var(--tw-text-opacity,1))}.qsv .text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240/var(--tw-text-opacity,1))}.qsv .text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.qsv .text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.qsv .text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.qsv .text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.qsv .text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.qsv .text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.qsv .text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23/var(--tw-text-opacity,1))}.qsv .text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.qsv .text-zinc-400{--tw-text-opacity:1;color:rgb(161 161 170/var(--tw-text-opacity,1))}.qsv .text-zinc-600{--tw-text-opacity:1;color:rgb(82 82 91/var(--tw-text-opacity,1))}.qsv .text-zinc-900{--tw-text-opacity:1;color:rgb(24 24 27/var(--tw-text-opacity,1))}.qsv .text-zinc-950{--tw-text-opacity:1;color:rgb(9 9 11/var(--tw-text-opacity,1))}.qsv .underline{text-decoration-line:underline}.qsv .decoration-blue-500{text-decoration-color:#3b82f6}.qsv .decoration-rose-500{text-decoration-color:#f43f5e}.qsv .decoration-2{text-decoration-thickness:2px}.qsv .underline-offset-4{text-underline-offset:4px}.qsv .opacity-80{opacity:.8}.qsv .shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgba(0,0,0,.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color)}.qsv .shadow-inner,.qsv .shadow-lg{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.qsv .shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.qsv .shadow-md{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.qsv .shadow-md,.qsv .shadow-sm{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.qsv .shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}
+.theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+.theme-opt{padding:9px 10px;border:1.5px solid var(--border2);border-radius:10px;background:var(--surface);color:var(--text);font-size:12px;font-weight:700;cursor:pointer;text-align:left}
+.theme-opt.sel{border-color:var(--psa);background:var(--psa-light);color:var(--psa)}
+.theme-preview{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:12px 0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1437,6 +1453,17 @@ th.col-drop-right{box-shadow:inset -4px 0 0 var(--psa)}
 ═══════════════════════════════ -->
 <div class="page" id="page-models">
 <div class="container">
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">🎨 Tema Kartu Pencarian Cepat</div>
+      <button class="btn btn-primary btn-sm" id="theme-save" type="button" onclick="saveQsTheme()" disabled>💾 Simpan untuk semua user</button>
+    </div>
+    <div class="card-body">
+      <div id="theme-grid" class="theme-grid"></div>
+      <div id="theme-preview" class="theme-preview"></div>
+    </div>
+  </div>
 
   <div class="card">
     <div class="card-header">
@@ -5285,7 +5312,7 @@ function qsClear() {
   if (el) el.focus();
 }
 
-function qsCardHtml(e, mode, qVals) {
+function qsCardHtml(e, mode, qVals, forcedTheme) {
   const cls = e.category === 'PSA' ? 'psa' : 'psb';
   const ukuranFmt = (e.ukuran || '—').replace(/x/gi, '×');
   const isInactive = e.status === 'inactive';
@@ -5305,6 +5332,9 @@ function qsCardHtml(e, mode, qVals) {
 
   // Build copy text: "PSA 003/PMIK 0119" jika ada oldCode, atau cukup newCode
   const copyText = (e.newCode && e.oldCode) ? `${e.newCode}/${e.oldCode}` : (e.newCode || e.category);
+
+  const themed = window.qsThemedCard && window.qsThemedCard(e, matchPill, copyText, forcedTheme);
+  if (themed) return themed;
 
   const metaChips = [
     e.model ? `<span class="qs-meta-chip model-chip">⚙️ ${e.model}</span>` : '',
@@ -6187,6 +6217,8 @@ function renderAll() {
   applyFontSize();
   if (typeof updateQsTabState === 'function') updateQsTabState();
   updatePapanUI();
+  if (window.applyServerColOrder) applyServerColOrder();
+  if (window.renderThemePicker) renderThemePicker();
   renderTable('PSA'); renderTable('PSB'); renderTable('ALL');
   renderModelList(); populateModelSelect(); updateStats();
   updateLastCodes(); renderBundleConfigList();
@@ -8565,13 +8597,13 @@ function toggleNavBar() {
     <!-- Urutan kolom tabel (global) -->
     <div class="settings-section" style="margin-top:4px">
       <div class="settings-section-title">↔️ Urutan Kolom Tabel (Global)</div>
-      <div class="settings-row-sub" style="margin:-4px 0 10px">Berlaku untuk tabel PSA, PSB, dan Semua. Ubah urutan dengan drag-drop header kolom di tabel (di HP: tekan lama lalu geser).</div>
+      <div class="settings-row-sub" style="margin:-4px 0 10px">Berlaku untuk tabel PSA, PSB, dan Semua, untuk semua user. Ubah urutan dengan drag-drop header kolom di tabel (di HP: tekan lama lalu geser).</div>
       <div id="col-order-viz" class="col-viz"></div>
       <button class="btn btn-ghost btn-sm" id="btn-col-reset" type="button" onclick="resetColOrder()">↺ Reset urutan kolom</button>
     </div>
 
     <button class="settings-save-btn" onclick="saveAppSettings()">💾 Simpan Pengaturan</button>
-    <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:10px">Build 2026-12-22-k</div>
+    <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:10px">Build 2026-12-22-l</div>
   </div>
 </div>
 <script>
@@ -8598,16 +8630,17 @@ if ('serviceWorker' in navigator) {
   const T = [];
   let justDragged = false, pending = null;
 
+  // Disimpan di Settings server (Google Sheet) → sama untuk semua user & perangkat
   function load(){
     try{
-      const a = JSON.parse(localStorage.getItem(LSK)||'null');
+      const a = JSON.parse(getSettingsObj().colOrder || 'null');
       if(Array.isArray(a) && a.length===KEYS.length && KEYS.every(k=>a.includes(k))) return a;
     }catch(e){}
     return KEYS.slice();
   }
   let gOrder = load();
-  function save(){ try{ localStorage.setItem(LSK,JSON.stringify(gOrder)); }catch(e){} }
-  try{ ['PSA','PSB','ALL'].forEach(c=>localStorage.removeItem('colOrder_v1_'+c)); }catch(e){}   // buang setelan lokal lama
+  function save(){ mergeSettings({colOrder: JSON.stringify(gOrder)}); }
+  window.applyServerColOrder = function(){ gOrder = load(); applyEverywhere(); };
   const isDefault = () => gOrder.every((k,i)=>k===KEYS[i]);
   const esc = x => String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const ciOrder = t => [0].concat(gOrder.map(k=>KEYS.indexOf(k)+1),[t.n-1]);
@@ -8649,7 +8682,7 @@ if ('serviceWorker' in navigator) {
     m = document.createElement('div');
     m.className = 'modal-bg'; m.id = 'modal-colmove';
     m.style.cssText = 'align-items:center;z-index:950';
-    m.innerHTML = '<div class="colmove-box"><div class="cm-title">Pindahkan kolom?</div><div class="cm-desc" id="cm-desc"></div><div class="cm-note">Urutan ini berlaku untuk semua tabel (PSA, PSB, Semua).</div><div class="cm-preview" id="cm-preview"></div><div class="cm-foot"><button class="btn btn-ghost" id="cm-cancel" type="button">Batal</button><button class="btn btn-primary" id="cm-ok" type="button">Ya, Pindahkan</button></div></div>';
+    m.innerHTML = '<div class="colmove-box"><div class="cm-title">Pindahkan kolom?</div><div class="cm-desc" id="cm-desc"></div><div class="cm-note">Urutan ini berlaku untuk semua tabel (PSA, PSB, Semua) dan semua user.</div><div class="cm-preview" id="cm-preview"></div><div class="cm-foot"><button class="btn btn-ghost" id="cm-cancel" type="button">Batal</button><button class="btn btn-primary" id="cm-ok" type="button">Ya, Pindahkan</button></div></div>';
     document.body.appendChild(m);
     m.addEventListener('click',e=>{ if(e.target===m) closeCM(); });
     m.querySelector('#cm-cancel').onclick = closeCM;
@@ -8773,6 +8806,369 @@ if ('serviceWorker' in navigator) {
   }
   TABLES.forEach(init);
   renderViz();
+})();
+</script>
+<script>
+/* ═══ TEMA qs-card — disimpan di Settings server (berlaku untuk semua user) ═══ */
+(function(){
+  const THEMES = {
+    inventory: {name:"Inventory Card", render: (item) => `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 border-l-4 border-l-blue-600">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold tracking-wide">${item.category}</span>
+              <span class="text-[11px] text-slate-400">Old: ${item.oldCode}</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">${item.id}${item.copy}</h3>
+            <div class="font-mono-num text-xl font-bold text-slate-800 tracking-wide my-2">
+              ${item.dimText} <span class="text-xs font-sans font-normal text-slate-400">cm</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mb-2">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-bold">⚙️ ${item.machine}</span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 text-xs font-semibold">🏬 ${item.location}</span>
+            </div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-100 text-slate-700 text-xs font-medium w-full">
+              <span>📦</span> <span class="truncate">${item.description}</span>
+            </div>
+          </div>
+        `},
+    warehouse: {name:"Warehouse Stock", render: (item) => `
+          <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-300">
+            <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-dashed border-slate-200">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-base font-extrabold text-slate-900">${item.id}${item.copy}</span>
+                  <span class="text-[10px] font-bold bg-slate-800 text-white px-1.5 py-0.5 rounded">${item.machine}</span>
+                </div>
+                <p class="text-[11px] text-slate-500 font-medium mt-0.5 line-clamp-1">${item.description}</p>
+              </div>
+              ${item.dpt ? `<span class="text-[10px] font-bold px-2 py-1 rounded-md border bg-emerald-100 text-emerald-800 border-emerald-200 shrink-0">DPT/OUT ${item.dpt}</span>` : ''}
+            </div>
+            <div class="flex items-center justify-between pt-2.5 text-xs">
+              <div class="flex items-center gap-1.5 text-slate-700 font-semibold">
+                <span class="text-amber-600">📍</span> ${item.location}
+              </div>
+              <div class="font-mono-num font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded">
+                ${item.dimText}
+              </div>
+            </div>
+          </div>
+        `},
+    spareparts: {name:"Spare Parts", render: (item) => `
+          <div class="bg-white rounded-xl p-3.5 shadow-sm border border-zinc-200">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Part Number</span>
+                <h3 class="text-lg font-black text-zinc-900 leading-none">${item.id}${item.copy}</h3>
+              </div>
+              <div class="text-right">
+                <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Unit/Mesin</span>
+                <div class="text-sm font-bold text-orange-600 leading-none mt-0.5">${item.machine}</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 my-2.5 text-center">
+              <div class="bg-zinc-50 border border-zinc-200 rounded-lg py-1.5">
+                <div class="text-[10px] text-zinc-400 font-semibold">P (cm)</div>
+                <div class="font-mono-num text-sm font-bold text-zinc-900">${item.dimensions.p}</div>
+              </div>
+              <div class="bg-zinc-50 border border-zinc-200 rounded-lg py-1.5">
+                <div class="text-[10px] text-zinc-400 font-semibold">L (cm)</div>
+                <div class="font-mono-num text-sm font-bold text-zinc-900">${item.dimensions.l}</div>
+              </div>
+              <div class="bg-zinc-50 border border-zinc-200 rounded-lg py-1.5">
+                <div class="text-[10px] text-zinc-400 font-semibold">T (cm)</div>
+                <div class="font-mono-num text-sm font-bold text-zinc-900">${item.dimensions.t}</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-zinc-600 pt-1">
+              <span class="truncate pr-2 font-medium">🔧 ${item.description}</span>
+              <span class="px-2 py-0.5 rounded bg-zinc-800 text-white font-semibold shrink-0">${item.location}</span>
+            </div>
+          </div>
+        `},
+    productsearch: {name:"Product Search", render: (item) => `
+          <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 flex gap-3 items-start">
+            <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex flex-col items-center justify-center shrink-0 shadow-inner">
+              <span class="text-[10px] font-medium opacity-80">${item.category}</span>
+              <span class="text-sm font-black">${item.num}${item.copy}</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 mb-0.5">
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">${item.machine}</span>
+                <span class="text-[10px] font-semibold text-slate-400">Old: ${item.oldCode}</span>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900 leading-snug line-clamp-2">${item.description}</h3>
+              <div class="mt-2 flex items-center justify-between text-xs">
+                <span class="font-mono-num font-bold text-slate-700">📏 ${item.dimText}</span>
+                <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">${item.location}</span>
+              </div>
+            </div>
+          </div>
+        `},
+    labelvalue: {name:"Label-Value", render: (item) => `
+          <div class="bg-white rounded-xl overflow-hidden shadow-sm border border-slate-200">
+            <div class="bg-slate-800 text-white px-3.5 py-2 flex items-center justify-between">
+              <span class="text-sm font-bold">${item.id}${item.copy}</span>
+              <span class="text-[11px] font-semibold bg-white/15 px-2 py-0.5 rounded">${item.category}</span>
+            </div>
+            <div class="divide-y divide-slate-100 text-xs px-3.5">
+              <div class="py-2 flex justify-between items-center">
+                <span class="text-slate-500">Ukuran (P×L×T)</span>
+                <span class="font-mono-num font-bold text-slate-900">${item.dimText} cm</span>
+              </div>
+              <div class="py-2 flex justify-between items-center">
+                <span class="text-slate-500">Kode Mesin / Rak</span>
+                <span class="font-bold text-blue-700">${item.machine}</span>
+              </div>
+              <div class="py-2 flex justify-between items-center">
+                <span class="text-slate-500">Status Lokasi</span>
+                <span class="font-semibold text-amber-700">${item.location}</span>
+              </div>
+              <div class="py-2 flex justify-between items-start gap-4">
+                <span class="text-slate-500 shrink-0">Keterangan</span>
+                <span class="font-medium text-slate-800 text-right">${item.description}</span>
+              </div>
+            </div>
+          </div>
+        `},
+    senior: {name:"Senior Friendly", render: (item) => `
+          <div class="bg-white rounded-2xl p-4 border-2 border-slate-900 shadow-sm">
+            <div class="flex items-center justify-between border-b-2 border-slate-200 pb-2 mb-2.5">
+              <h3 class="text-2xl font-black text-slate-950">${item.id}${item.copy}</h3>
+              <span class="text-base font-extrabold bg-slate-900 text-white px-3 py-1 rounded-lg">${item.machine}</span>
+            </div>
+            <div class="mb-2.5">
+              <div class="text-xs font-bold uppercase text-slate-500">Ukuran Barang:</div>
+              <div class="font-mono-num text-2xl font-black text-blue-800">${item.dimText} cm</div>
+            </div>
+            <div class="text-base font-bold text-slate-900 leading-snug mb-2">
+              ${item.description}
+            </div>
+            <div class="bg-amber-100 border border-amber-400 text-amber-950 rounded-xl px-3 py-2 text-sm font-extrabold">
+              LOKASI: ${item.location}
+            </div>
+          </div>
+        `},
+    simple: {name:"Simple Non-Tech", render: (item) => `
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-emerald-100">
+            <h3 class="text-base font-bold text-slate-900 mb-1">${item.id}${item.copy} — ${item.description}</h3>
+            <p class="text-sm text-slate-600 mb-3">
+              Ukurannya <strong class="text-slate-900">${item.dimText} cm</strong>
+            </p>
+            <div class="flex items-center justify-between bg-emerald-50 rounded-2xl px-3.5 py-2.5 text-sm">
+              <span class="text-emerald-900 font-semibold">📍 Ada di ${item.location.toLowerCase()}</span>
+              <span class="text-emerald-700 font-bold">Kode ${item.machine}</span>
+            </div>
+          </div>
+        `},
+    boldbanner: {name:"Bold Header Banner", render: (item) => `
+          <div class="bg-white rounded-2xl overflow-hidden shadow-md border border-slate-300">
+            <div class="bg-blue-900 text-white px-4 py-3 flex items-center justify-between">
+              <span class="text-2xl font-black tracking-tight">${item.id}${item.copy}</span>
+              <span class="text-xs font-bold bg-blue-700 px-2.5 py-1 rounded-lg">OLD: ${item.oldCode}</span>
+            </div>
+            <div class="p-4">
+              <div class="bg-slate-100 rounded-xl p-3 text-center border border-slate-200 mb-3">
+                <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Ukuran (cm)</div>
+                <div class="font-mono-num text-2xl font-black text-slate-900">${item.dimText}</div>
+              </div>
+              <div class="text-sm font-bold text-slate-700">${item.description}</div>
+            </div>
+          </div>
+        `},
+    giantdim: {name:"Giant Dimension", render: (item) => `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between text-sm font-bold mb-2">
+              <span class="text-blue-700 bg-blue-50 px-2.5 py-1 rounded-md">${item.id}${item.copy}</span>
+              <span class="text-slate-500">Old: ${item.oldCode}</span>
+            </div>
+            <div class="font-mono-num text-3xl font-black text-slate-950 tracking-tight my-3 text-center">
+              ${item.dimText}
+            </div>
+            <div class="text-xs font-semibold text-slate-600 text-center border-t border-slate-100 pt-2">
+              ${item.description}
+            </div>
+          </div>
+        `},
+    highcontrast: {name:"Dark Industrial", render: (item) => `
+          <div class="bg-slate-800 rounded-2xl p-4 border border-slate-700 shadow-lg">
+            <div class="flex items-baseline justify-between mb-2">
+              <span class="text-2xl font-black text-white">${item.id}${item.copy}</span>
+              <span class="text-xs font-bold text-slate-400">Old: ${item.oldCode}</span>
+            </div>
+            <div class="font-mono-num text-2xl font-black text-amber-400 my-2">
+              ${item.dimText} <span class="text-sm font-sans text-slate-400 font-normal">cm</span>
+            </div>
+            <div class="text-sm font-semibold text-slate-200 mt-2 truncate">${item.description}</div>
+          </div>
+        `},
+    ticket: {name:"Label Tiket", render: (item) => `
+          <div class="bg-white rounded-lg p-4 border-2 border-slate-900 shadow-sm">
+            <div class="flex justify-between items-center border-b-2 border-dashed border-slate-400 pb-2 mb-2">
+              <span class="text-xl font-black text-slate-900">${item.id}${item.copy}</span>
+              <span class="text-xs font-bold border border-slate-900 px-2 py-0.5">OLD: ${item.oldCode}</span>
+            </div>
+            <div class="font-mono-num text-2xl font-bold text-slate-950 my-2">${item.dimText}</div>
+            <div class="border-t border-slate-200 pt-2 text-xs font-bold text-slate-700 uppercase">
+              ${item.description}
+            </div>
+          </div>
+        `},
+    splitblock: {name:"Split Left-Right", render: (item) => `
+          <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 grid grid-cols-12">
+            <div class="col-span-5 p-3.5 flex flex-col justify-center border-r border-slate-200">
+              <div class="text-lg font-black text-blue-700 leading-tight">${item.id}${item.copy}</div>
+              <div class="text-xs font-bold text-slate-500 mt-1">Old: ${item.oldCode}</div>
+            </div>
+            <div class="col-span-7 p-3.5 bg-slate-50 flex flex-col justify-center">
+              <div class="text-[10px] font-bold uppercase text-slate-400">Ukuran</div>
+              <div class="font-mono-num text-lg font-black text-slate-900">${item.dimText}</div>
+              <div class="text-[11px] font-medium text-slate-600 truncate mt-1">${item.description}</div>
+            </div>
+          </div>
+        `},
+    colorband: {name:"Left Thick Band", render: (item) => `
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 flex overflow-hidden">
+            <div class="w-3 bg-emerald-600 shrink-0"></div>
+            <div class="p-4 flex-1 min-w-0">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-xl font-black text-slate-900">${item.id}${item.copy}</span>
+                <span class="text-xs font-bold text-slate-500">Old: ${item.oldCode}</span>
+              </div>
+              <div class="font-mono-num text-2xl font-bold text-emerald-700 mb-1.5">${item.dimText}</div>
+              <div class="text-sm font-medium text-slate-700 truncate">${item.description}</div>
+            </div>
+          </div>
+        `},
+    boxgrid: {name:"Boxed Grid Data", render: (item) => `
+          <div class="bg-white rounded-xl p-2 shadow-sm border border-slate-300 space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <div class="bg-blue-50 border border-blue-200 rounded-lg p-2">
+                <div class="text-[10px] font-bold text-blue-600 uppercase">Kode</div>
+                <div class="text-lg font-black text-blue-950">${item.id}${item.copy}</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-2">
+                <div class="text-[10px] font-bold text-slate-500 uppercase">Old Code</div>
+                <div class="text-lg font-bold text-slate-800">${item.oldCode}</div>
+              </div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-lg p-2.5 text-center">
+              <div class="text-[10px] font-bold text-amber-700 uppercase">Ukuran (P×L×T)</div>
+              <div class="font-mono-num text-2xl font-black text-amber-950">${item.dimText}</div>
+            </div>
+          </div>
+        `},
+    warningstyle: {name:"Safety Yellow", render: (item) => `
+          <div class="bg-white rounded-xl overflow-hidden border-2 border-zinc-900 shadow-sm">
+            <div class="bg-yellow-400 text-zinc-950 px-4 py-2 flex justify-between items-center border-b-2 border-zinc-900">
+              <span class="text-xl font-black">${item.id}${item.copy}</span>
+              <span class="text-xs font-extrabold">OLD: ${item.oldCode}</span>
+            </div>
+            <div class="p-4">
+              <div class="font-mono-num text-2xl font-black text-zinc-950 mb-1">${item.dimText} cm</div>
+              <div class="text-sm font-bold text-zinc-600">${item.description}</div>
+            </div>
+          </div>
+        `},
+    minimalultra: {name:"Ultra Clean Besar", render: (item) => `
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+            <div class="text-2xl font-black text-slate-900 leading-none">${item.id}${item.copy}</div>
+            <div class="text-sm font-semibold text-slate-500 mt-1">Old Code: ${item.oldCode}</div>
+            <div class="font-mono-num text-3xl font-bold text-blue-700 mt-3">${item.dimText}</div>
+            <div class="text-sm font-medium text-slate-700 mt-2 truncate">${item.description}</div>
+          </div>
+        `},
+    pillbadge: {name:"Pill Tag Focus", render: (item) => `
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-indigo-100">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="px-3.5 py-1.5 rounded-full bg-indigo-600 text-white text-lg font-black">${item.id}${item.copy}</span>
+              <span class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">Old: ${item.oldCode}</span>
+            </div>
+            <div class="inline-block w-full text-center px-4 py-2.5 rounded-2xl bg-indigo-50 border border-indigo-200 font-mono-num text-2xl font-black text-indigo-950 mb-2">
+              ${item.dimText}
+            </div>
+            <div class="text-sm font-semibold text-slate-600 px-1 truncate">${item.description}</div>
+          </div>
+        `},
+    outlinedbox: {name:"Outline Tegas", render: (item) => `
+          <div class="bg-white rounded-xl p-4 border-2 border-slate-400">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xl font-black text-slate-900 underline decoration-2 decoration-blue-500 underline-offset-4">${item.id}${item.copy}</span>
+              <span class="text-xs font-bold text-slate-600">Old: ${item.oldCode}</span>
+            </div>
+            <div class="font-mono-num text-2xl font-black text-slate-900 my-2">${item.dimText}</div>
+            <div class="text-xs font-bold text-slate-500 uppercase tracking-wide truncate">${item.description}</div>
+          </div>
+        `},
+    blueaccent: {name:"Soft Blue Factory", render: (item) => `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border-2 border-sky-200">
+            <div class="flex justify-between items-center pb-2 border-b border-sky-100">
+              <span class="text-xl font-black text-sky-900">${item.id}${item.copy}</span>
+              <span class="text-xs font-bold bg-sky-100 text-sky-800 px-2.5 py-1 rounded-full">Old: ${item.oldCode}</span>
+            </div>
+            <div class="py-3 text-center">
+              <div class="font-mono-num text-3xl font-black text-sky-950">${item.dimText}</div>
+            </div>
+            <div class="text-sm font-semibold text-sky-800 bg-sky-50 rounded-xl px-3 py-2 truncate">
+              ${item.description}
+            </div>
+          </div>
+        `},
+    supercompact: {name:"Padat Tetap Besar", render: (item) => `
+          <div class="bg-white rounded-xl px-4 py-3 shadow-sm border border-slate-200">
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="text-xl font-black text-slate-900 shrink-0">${item.id}${item.copy}</span>
+              <span class="font-mono-num text-xl font-black text-blue-700 text-right">${item.dimText}</span>
+            </div>
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mt-1">
+              <span>Old: ${item.oldCode}</span>
+              <span class="truncate max-w-[200px]">${item.description}</span>
+            </div>
+          </div>
+        `}
+  };
+  const h = x => String(x ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let picked = null;                                   // pilihan yang belum disimpan
+  const saved = () => { const k = getSettingsObj().qsTheme; return THEMES[k] ? k : 'default'; };
+
+  window.qsThemedCard = function(e, matchPill, copyText, forced){
+    const key = forced || saved();
+    if(!THEMES[key]) return null;                      // 'default' → kartu asli
+    const d = parseUkuran(e.ukuran) || ['—','—','—'];
+    const jsText = String(copyText).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    const item = {
+      id: h(e.newCode||'—'), num: h(String(e.newCode||'—').replace(/^\s*PS[AB]\s*/i,'')), category: h(e.category),
+      oldCode: h(e.oldCode||'—'), dimText: h((e.ukuran||'—').replace(/x/gi,'×')),
+      dimensions: {p:d[0], l:d[1], t:d[2]}, machine: h(e.model||'—'), location: h(e.warehouse||'—'),
+      description: h(e.product||'—'), dpt: h(e.dptOut||''),
+      copy: '<button type="button" class="qsv-copy" title="Salin kode" onclick="qsCopyCode(event,\''+h(jsText)+'\',\''+h(e.category)+'\')">⧉</button>'
+    };
+    let html = THEMES[key].render(item);
+    if(e.category==='PSB') html = html.replace(/class="[^"]*"/g, m=>m.replace(/-(blue|indigo|sky|emerald)-(?=\d)/g,'-rose-'));
+    const cls = e.category==='PSA'?'psa':'psb';
+    return '<div class="qs-card qsv '+cls+(e.status==='inactive'?' inactive':'')+'" onclick="openInfoPopup(\''+h(e.category)+'\',\''+h(e.id)+'\',event)">'+matchPill+'<div class="qsv-in">'+html+'</div></div>';
+  };
+
+  window.renderThemePicker = function(){
+    const grid = document.getElementById('theme-grid'); if(!grid) return;
+    const cur = picked || saved();
+    const list = [['default','Asli (bawaan)']].concat(Object.keys(THEMES).map((k,i)=>[k,(i+1)+'. '+THEMES[k].name]));
+    grid.innerHTML = list.map(([k,n])=>'<button type="button" class="theme-opt'+(k===cur?' sel':'')+'" data-theme-key="'+k+'">'+h(n)+(k===saved()?' ✓':'')+'</button>').join('');
+    const db = loadDB();
+    const sample = ['PSA','PSB'].map(c=>(db[c]||[]).find(x=>x.status!=='inactive') || {category:c,newCode:c+' 001',ukuran:'20x20x15',model:'B1',warehouse:'DILUAR RAK',product:'CONTOH NAMA BARANG',id:'contoh'});
+    document.getElementById('theme-preview').innerHTML = sample.map(e=>qsCardHtml(e,'text',null,cur)).join('');
+    document.getElementById('theme-save').disabled = cur===saved();
+  };
+  document.getElementById('theme-grid')?.addEventListener('click',ev=>{
+    const b = ev.target.closest('[data-theme-key]'); if(!b) return;
+    picked = b.dataset.themeKey; renderThemePicker();
+  });
+  window.saveQsTheme = function(){
+    if(!picked) return;
+    mergeSettings({qsTheme: picked}); picked = null;
+    renderThemePicker(); renderQuickSearch();
+    showToast('✅ Tema kartu disimpan — berlaku untuk semua user','success');
+  };
+  renderThemePicker();
 })();
 </script>
 </body>
