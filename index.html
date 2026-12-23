@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>SWBX</title>
-<meta name="app-build" content="2026-12-22-f">
+<meta name="app-build" content="2026-12-22-g">
 <!-- PWA: SWBX -->
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -2496,6 +2496,81 @@ const BUILTIN_MODELS = [
    - reusable: true = FIXED member (TOP/BOTTOM), jarang ganti
    - variant: true = VARIANT member (PARTISI), bisa beda tiap season
 ════════════════════════════════════════ */
+/* ════════════════════════════════════════
+   SOP THRESHOLD — TOP BOTTOM BIASA → BOTTOM UTUH atau BOTTOM (A) + (B)
+   User cukup input "TOP BOTTOM BIASA - TOP"; BOTTOM otomatis masuk ke ✦ Item Tambahan:
+     • muat di mesin  → "TOP BOTTOM BIASA - BOTTOM" (1 pisau)
+     • melewati batas → "BOTTOM (A)" + "BOTTOM (B)" (2 pisau)
+   Ubah angka di bawah ini kalau kapasitas meja pond / sheet maksimal berubah.
+════════════════════════════════════════ */
+const BOTTOM_THRESHOLD = { maxL: 85, maxP: 90, maxT: 20 };   // cm: MAX_L_SHEET, MAX_P_SHEET, batas tinggi T (T ≥ maxT → pecah)
+const BOTTOM_ROLE = {
+  biasa: 'TOP BOTTOM BIASA - BOTTOM',
+  a:     'TOP BOTTOM SIZE BESAR - BOTTOM (A)',
+  b:     'TOP BOTTOM SIZE BESAR - BOTTOM (B)'
+};
+/* Model yang disembunyikan dari dropdown Add Item (cukup pilih TOP BOTTOM BIASA - TOP / - BOTTOM). Tetap ada untuk rumus & data lama. */
+const HIDDEN_IN_ADD_MODEL = ['TOP BOTTOM SIZE BESAR - TOP', BOTTOM_ROLE.a, BOTTOM_ROLE.b];
+
+/* Nama model saat ini (tetap ketemu walau user sudah mengganti nama model bawaan) */
+function _roleName(constName) {
+  const m = getAllModels().find(x => x.name === constName || x.renamedFrom === constName);
+  return m ? m.name : constName;
+}
+/* null = ukuran belum lengkap */
+function bottomThreshold(P, L, T) {
+  if (!(P > 0 && L > 0 && T > 0)) return null;
+  const lb = round2(L + 2 * T), pb = round2(P + 2 * T), why = [];
+  if (lb > BOTTOM_THRESHOLD.maxL) why.push('L+2T = ' + lb + ' > ' + BOTTOM_THRESHOLD.maxL);
+  if (pb > BOTTOM_THRESHOLD.maxP) why.push('P+2T = ' + pb + ' > ' + BOTTOM_THRESHOLD.maxP);
+  if (T >= BOTTOM_THRESHOLD.maxT) why.push('T = ' + T + ' ≥ ' + BOTTOM_THRESHOLD.maxT);
+  return { split: why.length > 0, lb, pb, T, why };
+}
+function _curDims() {
+  return [ 'inp-p', 'inp-l', 'inp-t' ].map(id => parseFloat(document.getElementById(id).value) || 0);
+}
+/* Tukar partner BOTTOM sesuai threshold. Hanya menyentuh item terhubung (linked) — pelengkap manual tidak diubah. */
+function applyBottomThreshold(list) {
+  const [P, L, T] = _curDims();
+  const d = bottomThreshold(P, L, T);
+  const split = !!(d && d.split);
+  const nb = normModelName(_roleName(BOTTOM_ROLE.biasa));
+  const na = normModelName(_roleName(BOTTOM_ROLE.a));
+  const nB = normModelName(_roleName(BOTTOM_ROLE.b));
+  const mk = role => ({ role: resolveModelName(role), category: 'auto', product: '', reusable: true, variant: false, linked: true });
+  const out = []; let changed = false;
+  list.forEach(m => {
+    const n = m && m.linked ? normModelName(m.role) : null;
+    if (n === nb && split) {
+      out.push(mk(_roleName(BOTTOM_ROLE.a)), mk(_roleName(BOTTOM_ROLE.b))); changed = true;
+    } else if (n === na && !split) {
+      out.push(mk(_roleName(BOTTOM_ROLE.biasa))); changed = true;
+    } else if (n === nB && !split) {
+      changed = true;                       // pasangan A ikut hilang saat kembali ke BOTTOM utuh
+    } else out.push(m);
+  });
+  return { list: out, changed, decision: d };
+}
+function refreshBottomThreshold() {
+  if (!_currentLinkGroup || _linkedDismissed) return;
+  const r = applyBottomThreshold(_variantMembers);
+  if (r.changed) { _variantMembers = r.list; renderExtraItemsPreview(); }
+  updateExtraLinkNote();
+}
+function thresholdNoteHtml() {
+  const [P, L, T] = _curDims();
+  const d = bottomThreshold(P, L, T);
+  if (!d) return '';
+  const nb = normModelName(_roleName(BOTTOM_ROLE.biasa)), na = normModelName(_roleName(BOTTOM_ROLE.a));
+  const linked = _variantMembers.filter(m => m.linked).map(m => normModelName(m.role));
+  const mainIsBottom = normModelName(document.getElementById('inp-model').value) === nb;
+  let h = '';
+  if (linked.includes(na)) h = '<br>🔪 <b>Threshold:</b> BOTTOM dipecah jadi <b>(A) + (B)</b> — 2 pisau (' + d.why.join('; ') + ')';
+  else if (linked.includes(nb)) h = '<br>🔪 <b>Threshold:</b> BOTTOM tetap <b>1 pisau</b> (L+2T = ' + d.lb + ' ≤ ' + BOTTOM_THRESHOLD.maxL + '; P+2T = ' + d.pb + ' ≤ ' + BOTTOM_THRESHOLD.maxP + '; T = ' + T + ' < ' + BOTTOM_THRESHOLD.maxT + ')';
+  if (mainIsBottom && d.split) h += '<br>⚠ Ukuran ini melewati threshold: BOTTOM sebaiknya 2 pisau (A + B). Pilih <b>TOP BOTTOM BIASA - TOP</b> sebagai model utama supaya BOTTOM dipecah otomatis.';
+  return h;
+}
+
 const BUNDLE_CONFIGS_KEY = 'erp_bundle_configs';
 
 const DEFAULT_BUNDLE_CONFIGS = [
@@ -3208,7 +3283,9 @@ function populateModelSelect() {
   const sel = document.getElementById('inp-model');
   const cur = sel.value;
   sel.innerHTML = '<option value="">— Pilih Model —</option>';
+  const _hid = new Set(HIDDEN_IN_ADD_MODEL.map(n => normModelName(_roleName(n))));
   getAllModels().forEach(m => {
+    if (_hid.has(normModelName(m.name)) && m.name !== cur) return;   // SOP: cukup TOP BOTTOM BIASA - TOP / - BOTTOM
     const o = document.createElement('option');
     o.value = m.name;
     o.textContent = m.name + (m.formulaL ? '' : ' (no formula)');
@@ -3221,6 +3298,7 @@ function populateModelSelect() {
    CALC SHEET
 ════════════════════════════════════════ */
 function calcSheet() {
+  try { refreshBottomThreshold(); } catch (e) { console.error('threshold:', e); }
   const P = parseFloat(document.getElementById('inp-p').value) || 0;
   const L = parseFloat(document.getElementById('inp-l').value) || 0;
   const T = parseFloat(document.getElementById('inp-t').value) || 0;
@@ -3494,6 +3572,7 @@ function syncLinkedPartners() {
       const order = listed ? [fromMembers, fromLinked, fromPrefix] : [fromPrefix, fromMembers, fromLinked];
       let partners = [];
       for (const fn of order) { partners = fn(); if (partners.length) break; }
+      partners = applyBottomThreshold(partners).list;   // SOP threshold: BOTTOM utuh atau A + B
       _variantMembers = partners.concat(_variantMembers);
     }
   } catch (e) {
@@ -3510,7 +3589,7 @@ function updateExtraLinkNote() {
   const n = _variantMembers.filter(m => m.linked).length;
   if (_currentLinkGroup && n) {
     el.style.display = '';
-    el.innerHTML = '🔗 Terhubung otomatis (<b>' + _currentLinkGroup.name + '</b>) — PSA/PSB tiap item ditentukan dari ukuran sheet-nya sendiri. Tekan ✕ kalau tidak perlu.';
+    el.innerHTML = '🔗 Terhubung otomatis (<b>' + _currentLinkGroup.name + '</b>) — PSA/PSB tiap item ditentukan dari ukuran sheet-nya sendiri. Tekan ✕ kalau tidak perlu.' + thresholdNoteHtml();
   } else {
     el.style.display = 'none';
     el.innerHTML = '';
@@ -3832,6 +3911,7 @@ function saveEntry() {
 
   if (!P||!L||!T) { showToast('Isi ukuran P, L, T', 'error'); return; }
   if (!modelName) { showToast('Pilih model', 'error'); return; }
+  try { refreshBottomThreshold(); } catch (e) {}
 
   // Pengaman: model yang punya bundle HARUS ikut menyimpan pasangannya (kecuali user menekan ✕ sendiri)
   if (!_linkedDismissed && !_variantMembers.some(m => m.linked)) {
@@ -8125,7 +8205,7 @@ function toggleNavBar() {
     </div>
 
     <button class="settings-save-btn" onclick="saveAppSettings()">💾 Simpan Pengaturan</button>
-    <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:10px">Build 2026-12-22-f</div>
+    <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:10px">Build 2026-12-22-g</div>
   </div>
 </div>
 <script>
