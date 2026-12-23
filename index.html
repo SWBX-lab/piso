@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>SWBX</title>
-<meta name="app-build" content="2026-12-22-j">
+<meta name="app-build" content="2026-12-22-k">
 <!-- PWA: SWBX -->
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -1056,22 +1056,29 @@ html body:has(#modal-edit.open) #lock-btn{z-index:150!important}
 .tsw.on i{transform:translateX(22px)}
 .dd-switch{justify-content:space-between}
 
-/* ═══ DRAG & DROP KOLOM TABEL ═══ */
+/* ═══ DRAG & DROP KOLOM TABEL (GLOBAL) ═══ */
 .col-drag-active,.col-drag-active *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
 th.col-dragging{opacity:.4}
 th.col-drop-left{box-shadow:inset 4px 0 0 var(--psa)}
 th.col-drop-right{box-shadow:inset -4px 0 0 var(--psa)}
 .col-ghost{position:fixed;z-index:600;pointer-events:none;background:var(--psa);color:#fff;font-size:12px;font-weight:700;padding:7px 14px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.3);transform:translate(-50%,-130%);white-space:nowrap}
-.col-reset-bar{display:none;justify-content:flex-end;padding:0 0 6px}
-.col-reset-bar.show{display:flex}
 #modal-colmove .colmove-box{background:var(--surface);color:var(--text);border-radius:16px;width:min(92vw,420px);padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.35);animation:slideUp .2s ease}
 #modal-colmove .cm-title{font-size:17px;font-weight:700;margin-bottom:8px}
 #modal-colmove .cm-desc{font-size:14px;color:var(--text2);line-height:1.5;margin-bottom:12px}
 #modal-colmove .cm-desc b{color:var(--text)}
+#modal-colmove .cm-note{font-size:12px;color:var(--text3);margin:-4px 0 12px}
 #modal-colmove .cm-preview{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:16px}
-#modal-colmove .cm-chip{font-size:11px;font-weight:700;padding:4px 8px;border-radius:6px;background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
+#modal-colmove .cm-chip{font-size:11px;font-weight:700;padding:4px 8px;border-radius:6px;background:var(--surface2);color:var(--text2);border:1px solid var(--border);text-transform:uppercase}
 #modal-colmove .cm-chip.moved{background:var(--psa);color:#fff;border-color:var(--psa)}
 #modal-colmove .cm-foot{display:flex;gap:10px;justify-content:flex-end}
+.col-viz{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-bottom:12px}
+.cv-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:5px 9px;border-radius:8px;background:var(--surface2);color:var(--text);border:1.5px solid var(--border2);text-transform:uppercase;letter-spacing:.3px}
+.cv-chip i{font-style:normal;font-size:10px;color:var(--text3)}
+.cv-chip.moved{border-color:var(--psa);background:var(--psa-light);color:var(--psa)}
+.cv-chip.moved i{color:var(--psa)}
+.cv-chip.cv-lock{border-style:dashed;color:var(--text3);background:transparent}
+.cv-arrow{color:var(--text3);font-size:13px}
+#btn-col-reset:disabled{opacity:.45;cursor:default}
 </style>
 </head>
 <body>
@@ -3449,6 +3456,7 @@ function openSettingsModal() {
   const f = getFontSettings();
   document.getElementById('fs-pc-val').textContent = f.pc;
   document.getElementById('fs-mobile-val').textContent = f.mobile;
+  if (window.renderColOrderViz) renderColOrderViz();
   document.getElementById('settings-modal').classList.add('open');
 }
 function closeSettingsModal() {
@@ -5039,15 +5047,24 @@ document.addEventListener('click', function() {
   });
 });
 
+/* Saat sort Ukuran aktif, buang indikator sort kolom lain (supaya header tidak bohong) */
+function ukClearColSort(cat) {
+  if (!['P','L','T'].some(d => ukuranSort[cat][d].active)) return;
+  sortState[cat].col = null; sortState[cat].dir = 'asc';
+  const th = document.getElementById('th-ukuran-' + cat);
+  if (th) th.closest('table').querySelectorAll('th.sortable').forEach(h => h.classList.remove('sort-asc','sort-desc'));
+}
 function ukToggleDim(e, cat, dim) {
   e.stopPropagation();
   ukuranSort[cat][dim].active = !ukuranSort[cat][dim].active;
+  ukClearColSort(cat);
   ukUpdateUI(cat);
   renderTable(cat);
 }
 function ukSetDir(e, cat, dim, dir) {
   e.stopPropagation();
   ukuranSort[cat][dim].dir = dir;
+  ukClearColSort(cat);
   ukUpdateUI(cat);
   renderTable(cat);
 }
@@ -5132,6 +5149,11 @@ function sortTable(cat, col, thEl) {
   } else {
     state.col = col;
     state.dir = 'asc';
+  }
+  // Sort Ukuran multi-dimensi (P/L/T) selalu menimpa sort kolom lain → matikan saat kolom lain dipilih
+  if (ukuranSort[cat] && ['P','L','T'].some(d => ukuranSort[cat][d].active)) {
+    ['P','L','T'].forEach(d => { ukuranSort[cat][d].active = false; ukuranSort[cat][d].dir = 'asc'; });
+    ukUpdateUI(cat);
   }
   // Update header classes
   const table = thEl.closest('table');
@@ -8540,8 +8562,16 @@ function toggleNavBar() {
       </div>
     </div>
 
+    <!-- Urutan kolom tabel (global) -->
+    <div class="settings-section" style="margin-top:4px">
+      <div class="settings-section-title">↔️ Urutan Kolom Tabel (Global)</div>
+      <div class="settings-row-sub" style="margin:-4px 0 10px">Berlaku untuk tabel PSA, PSB, dan Semua. Ubah urutan dengan drag-drop header kolom di tabel (di HP: tekan lama lalu geser).</div>
+      <div id="col-order-viz" class="col-viz"></div>
+      <button class="btn btn-ghost btn-sm" id="btn-col-reset" type="button" onclick="resetColOrder()">↺ Reset urutan kolom</button>
+    </div>
+
     <button class="settings-save-btn" onclick="saveAppSettings()">💾 Simpan Pengaturan</button>
-    <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:10px">Build 2026-12-22-j</div>
+    <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:10px">Build 2026-12-22-k</div>
   </div>
 </div>
 <script>
@@ -8554,49 +8584,63 @@ if ('serviceWorker' in navigator) {
 
 <script>
 /* ═══════════════════════════════════════════
-   DRAG & DROP KOLOM TABEL (PSA / PSB / ALL)
+   DRAG & DROP KOLOM TABEL — URUTAN GLOBAL (PSA / PSB / ALL)
+   - Satu urutan kolom dipakai bersama oleh ketiga tabel (disimpan di localStorage).
    - Mouse: tahan & geser header. Sentuh: tekan lama (±0,35 dtk) lalu geser.
    - Kolom pertama (#/checkbox) & terakhir (aksi) terkunci.
-   - Ada modal konfirmasi sebelum kolom benar-benar dipindah.
-   - Urutan disimpan di localStorage per tabel.
+   - Konfirmasi lewat modal; reset + visualisasi urutan ada di ⚙️ Pengaturan.
 ═══════════════════════════════════════════ */
 (function(){
-  const CFG = [{cat:'PSA',tbody:'tbody-psa'},{cat:'PSB',tbody:'tbody-psb'},{cat:'ALL',tbody:'tbody-all'}];
-  const LSK = c => 'colOrder_v1_' + c;
-  const T = {};
+  const KEYS = ['newCode','oldCode','ukuran','model','warehouse','dptOut','product','timestamp'];
+  const LABELS = {newCode:'New Code',oldCode:'Old Code',ukuran:'Ukuran',model:'Model',warehouse:'Warehouse',dptOut:'DPT/OUT',product:'Produk',timestamp:'Waktu'};
+  const LSK = 'colOrder_global_v1';
+  const TABLES = [{cat:'PSA',tbody:'tbody-psa'},{cat:'PSB',tbody:'tbody-psb'},{cat:'ALL',tbody:'tbody-all'}];
+  const T = [];
   let justDragged = false, pending = null;
 
-  const isDefault = o => o.every((v,i)=>v===i);
-  function loadOrder(cat,n){
+  function load(){
     try{
-      const a = JSON.parse(localStorage.getItem(LSK(cat))||'null');
-      if(Array.isArray(a) && a.length===n && [...a].sort((x,y)=>x-y).every((v,i)=>v===i)) return a;
+      const a = JSON.parse(localStorage.getItem(LSK)||'null');
+      if(Array.isArray(a) && a.length===KEYS.length && KEYS.every(k=>a.includes(k))) return a;
     }catch(e){}
-    return Array.from({length:n},(_,i)=>i);
+    return KEYS.slice();
   }
-  function saveOrder(cat,o){ try{ localStorage.setItem(LSK(cat),JSON.stringify(o)); }catch(e){} }
+  let gOrder = load();
+  function save(){ try{ localStorage.setItem(LSK,JSON.stringify(gOrder)); }catch(e){} }
+  try{ ['PSA','PSB','ALL'].forEach(c=>localStorage.removeItem('colOrder_v1_'+c)); }catch(e){}   // buang setelan lokal lama
+  const isDefault = () => gOrder.every((k,i)=>k===KEYS[i]);
+  const esc = x => String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const ciOrder = t => [0].concat(gOrder.map(k=>KEYS.indexOf(k)+1),[t.n-1]);
 
-  function colName(th){
-    if(th.dataset.cname) return th.dataset.cname;
-    const c = th.cloneNode(true);
-    c.querySelectorAll('.ukuran-popup,.uk-reset-icon,.ukuran-sort-tag,input').forEach(x=>x.remove());
-    const n = c.textContent.replace(/\s+/g,' ').trim();
-    th.dataset.cname = n || 'Kolom';
-    return th.dataset.cname;
-  }
-
-  function applyHead(t){ t.order.forEach((ci,pos)=>{ const th=t.ths[ci]; if(t.row.children[pos]!==th) t.row.appendChild(th); }); }
+  /* ── Terapkan urutan ke header & baris ── */
+  function applyHead(t){ ciOrder(t).forEach((ci,pos)=>{ const th=t.ths[ci]; if(t.row.children[pos]!==th) t.row.insertBefore(th,t.row.children[pos]); }); }
   function applyRow(t,tr){
     const c = Array.from(tr.children);
-    if(c.length!==t.n) return;                       // baris kosong / colspan → lewati
-    if(c.some(x=>x.dataset.ci===undefined)) c.forEach((x,i)=>x.dataset.ci=i); // baris baru = urutan asli
-    t.order.forEach((ci,pos)=>{
+    if(c.length!==t.n) return;                        // baris kosong / colspan → lewati
+    if(c.some(x=>x.dataset.ci===undefined)) c.forEach((x,i)=>x.dataset.ci=i);   // baris baru = urutan asli
+    ciOrder(t).forEach((ci,pos)=>{
       const cell = c.find(x=>+x.dataset.ci===ci);
-      if(cell && tr.children[pos]!==cell) tr.appendChild(cell);
+      if(cell && tr.children[pos]!==cell) tr.insertBefore(cell,tr.children[pos]);
     });
   }
-  function applyAll(t){ applyHead(t); Array.from(t.tb.rows).forEach(r=>applyRow(t,r)); updateReset(t); }
-  function updateReset(t){ t.resetBar.classList.toggle('show', !isDefault(t.order)); }
+  function applyAll(t){ applyHead(t); Array.from(t.tb.rows).forEach(r=>applyRow(t,r)); }
+  function applyEverywhere(){ T.forEach(applyAll); renderViz(); }
+
+  /* ── Visualisasi di Pengaturan ── */
+  function renderViz(){
+    const box = document.getElementById('col-order-viz');
+    if(box){
+      let h = '<span class="cv-chip cv-lock" title="Terkunci">#</span>';
+      gOrder.forEach((k,i)=>{
+        h += '<span class="cv-arrow">›</span><span class="cv-chip'+(KEYS[i]!==k?' moved':'')+'"><i>'+(i+1)+'</i>'+esc(LABELS[k])+'</span>';
+      });
+      h += '<span class="cv-arrow">›</span><span class="cv-chip cv-lock" title="Terkunci">Aksi</span>';
+      box.innerHTML = h;
+    }
+    const b = document.getElementById('btn-col-reset'); if(b) b.disabled = isDefault();
+  }
+  window.renderColOrderViz = renderViz;
+  window.resetColOrder = function(){ gOrder = KEYS.slice(); save(); applyEverywhere(); };
 
   /* ── Modal konfirmasi ── */
   function ensureModal(){
@@ -8604,41 +8648,36 @@ if ('serviceWorker' in navigator) {
     if(m) return m;
     m = document.createElement('div');
     m.className = 'modal-bg'; m.id = 'modal-colmove';
-    m.style.cssText = 'align-items:center;z-index:500';
-    m.innerHTML = '<div class="colmove-box"><div class="cm-title" id="cm-title"></div><div class="cm-desc" id="cm-desc"></div><div class="cm-preview" id="cm-preview"></div><div class="cm-foot"><button class="btn btn-ghost" id="cm-cancel">Batal</button><button class="btn btn-primary" id="cm-ok">Ya, Pindahkan</button></div></div>';
+    m.style.cssText = 'align-items:center;z-index:950';
+    m.innerHTML = '<div class="colmove-box"><div class="cm-title">Pindahkan kolom?</div><div class="cm-desc" id="cm-desc"></div><div class="cm-note">Urutan ini berlaku untuk semua tabel (PSA, PSB, Semua).</div><div class="cm-preview" id="cm-preview"></div><div class="cm-foot"><button class="btn btn-ghost" id="cm-cancel" type="button">Batal</button><button class="btn btn-primary" id="cm-ok" type="button">Ya, Pindahkan</button></div></div>';
     document.body.appendChild(m);
     m.addEventListener('click',e=>{ if(e.target===m) closeCM(); });
     m.querySelector('#cm-cancel').onclick = closeCM;
     m.querySelector('#cm-ok').onclick = ()=>{
-      if(pending){ const p=pending; p.t.order=p.newOrder; saveOrder(p.t.cat,p.newOrder); applyAll(p.t); }
+      if(pending){ gOrder = pending.newOrder; save(); applyEverywhere(); }
       closeCM();
     };
     document.addEventListener('keydown',e=>{ if(e.key==='Escape' && m.classList.contains('open')) closeCM(); });
     return m;
   }
   function closeCM(){ pending=null; const m=document.getElementById('modal-colmove'); if(m) m.classList.remove('open'); }
-  function openCM(t,ci,targetCi,side,newOrder){
+  function openCM(key,tkey,side,newOrder){
     const m = ensureModal();
-    pending = {t,newOrder};
-    const a = colName(t.ths[ci]), b = colName(t.ths[targetCi]);
-    m.querySelector('#cm-title').textContent = 'Pindahkan kolom?';
-    m.querySelector('#cm-desc').innerHTML = 'Kolom <b>'+esc(a)+'</b> akan dipindah ke sebelah '+(side==='before'?'<b>kiri</b>':'<b>kanan</b>')+' kolom <b>'+esc(b)+'</b>.';
-    m.querySelector('#cm-preview').innerHTML = newOrder.map(i=>{
-      const nm = colName(t.ths[i]) || '·';
-      return '<span class="cm-chip'+(i===ci?' moved':'')+'">'+esc(nm==='Kolom'?'·':nm)+'</span>';
-    }).join('');
+    pending = {newOrder};
+    m.querySelector('#cm-desc').innerHTML = 'Kolom <b>'+esc(LABELS[key])+'</b> akan dipindah ke sebelah '+(side==='before'?'<b>kiri</b>':'<b>kanan</b>')+' kolom <b>'+esc(LABELS[tkey])+'</b>.';
+    m.querySelector('#cm-preview').innerHTML = newOrder.map(k=>'<span class="cm-chip'+(k===key?' moved':'')+'">'+esc(LABELS[k])+'</span>').join('');
     m.classList.add('open');
   }
-  function esc(x){ return String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
-  /* ── Drag logic (pointer events: mouse + sentuh) ── */
+  /* ── Drag (pointer events: mouse + sentuh) ── */
   function onDown(e,t){
     if(e.pointerType==='mouse' && e.button!==0) return;
     if(e.target.closest('.ukuran-popup,input,button,select')) return;
     const th = e.target.closest('th');
     if(!th || th.parentNode!==t.row) return;
     const ci = +th.dataset.ci;
-    if(ci===0 || ci===t.n-1) return;                 // kolom terkunci
+    if(ci===0 || ci===t.n-1) return;                  // kolom terkunci
+    const key = KEYS[ci-1];
     const touch = e.pointerType!=='mouse';
     const sx=e.clientX, sy=e.clientY;
     let active=false, timer=null, ghost=null, tgt=null, side=null, scrollV=0, raf=0, lx=sx, ly=sy;
@@ -8648,7 +8687,7 @@ if ('serviceWorker' in navigator) {
       active=true;
       document.body.classList.add('col-drag-active');
       th.classList.add('col-dragging');
-      ghost = document.createElement('div'); ghost.className='col-ghost'; ghost.textContent = colName(th);
+      ghost = document.createElement('div'); ghost.className='col-ghost'; ghost.textContent = LABELS[key];
       document.body.appendChild(ghost); moveGhost(lx,ly);
       if(navigator.vibrate) try{navigator.vibrate(15);}catch(_){}
       loop();
@@ -8675,29 +8714,27 @@ if ('serviceWorker' in navigator) {
       lx=ev.clientX; ly=ev.clientY;
       if(!active){
         const d = Math.hypot(lx-sx,ly-sy);
-        if(touch){ if(d>8){ cleanup(); } return; }   // geser sebelum long-press = scroll biasa
+        if(touch){ if(d>8) cleanup(); return; }      // geser sebelum long-press = scroll biasa
         if(d>6) activate(); else return;
       }
-      ev.preventDefault && ev.cancelable && ev.preventDefault();
+      if(ev.cancelable) ev.preventDefault();
       moveGhost(lx,ly);
       if(wrap){ const r=wrap.getBoundingClientRect(); scrollV = lx<r.left+40 ? -12 : (lx>r.right-40 ? 12 : 0); }
       updateTarget(lx,ly);
     }
     function onTouchMove(ev){ if(active && ev.cancelable) ev.preventDefault(); }
     function onCtx(ev){ ev.preventDefault(); }
-    function finish(ev){
-      const wasActive = active, tg=tgt, sd=side;
+    function finish(){
+      const wasActive=active, tg=tgt, sd=side;
       cleanup();
-      if(wasActive){
-        justDragged = true; setTimeout(()=>{justDragged=false;},80);
-        if(tg){
-          const tc = +tg.dataset.ci;
-          const o = t.order.filter(x=>x!==ci);
-          let idx = o.indexOf(tc); if(sd==='after') idx++;
-          o.splice(idx,0,ci);
-          if(!o.every((v,i)=>v===t.order[i])) openCM(t,ci,tc,sd,o);
-        }
-      }
+      if(!wasActive) return;
+      justDragged = true; setTimeout(()=>{justDragged=false;},80);
+      if(!tg) return;
+      const tkey = KEYS[+tg.dataset.ci-1];
+      const o = gOrder.filter(k=>k!==key);
+      let idx = o.indexOf(tkey); if(sd==='after') idx++;
+      o.splice(idx,0,key);
+      if(o.some((k,i)=>k!==gOrder[i])) openCM(key,tkey,sd,o);
     }
     function cleanup(){
       clearTimeout(timer); cancelAnimationFrame(raf);
@@ -8724,22 +8761,18 @@ if ('serviceWorker' in navigator) {
   function init(cfg){
     const tb = document.getElementById(cfg.tbody); if(!tb) return;
     const table = tb.closest('table'); const row = table.querySelector('thead tr');
-    const ths = Array.from(row.children); ths.forEach((h,i)=>h.dataset.ci=i);
+    const ths = Array.from(row.children);
+    if(ths.length!==KEYS.length+2) return;            // struktur kolom tidak sesuai → jangan diutak-atik
+    ths.forEach((h,i)=>h.dataset.ci=i);
     const t = {cat:cfg.cat,table,row,ths,tb,n:ths.length};
-    t.order = loadOrder(cfg.cat,t.n);
-    // tombol reset
-    const wrap = table.closest('.table-wrap');
-    t.resetBar = document.createElement('div'); t.resetBar.className='col-reset-bar';
-    t.resetBar.innerHTML = '<button class="btn btn-ghost btn-sm" type="button">↺ Reset urutan kolom</button>';
-    t.resetBar.firstChild.onclick = ()=>{ t.order=Array.from({length:t.n},(_,i)=>i); saveOrder(cfg.cat,t.order); applyAll(t); };
-    wrap.parentNode.insertBefore(t.resetBar,wrap);
-    T[cfg.cat]=t;
+    T.push(t);
     applyAll(t);
     new MutationObserver(()=>Array.from(tb.rows).forEach(r=>applyRow(t,r))).observe(tb,{childList:true});
     row.addEventListener('pointerdown',e=>onDown(e,t));
     row.addEventListener('click',e=>{ if(justDragged){ e.stopPropagation(); e.preventDefault(); } },true);
   }
-  CFG.forEach(init);
+  TABLES.forEach(init);
+  renderViz();
 })();
 </script>
 </body>
