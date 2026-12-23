@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>SWBX</title>
-<meta name="app-build" content="2026-12-22-h">
+<meta name="app-build" content="2026-12-22-i">
 <!-- PWA: SWBX -->
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -542,6 +542,12 @@ tr:hover td{background:var(--surface2)}
 .model-item.custom-model{border-left:3px solid var(--orange)}
 .model-item.builtin-model{border-left:3px solid var(--psa-mid)}
 .model-name{font-weight:700;font-size:14px;flex:1}
+.model-drag{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:18px;line-height:1;color:var(--text3);padding:4px 6px;margin:-4px -2px -4px -6px;border-radius:6px}
+.model-drag:hover{background:var(--border);color:var(--text)}
+.model-item.dragging{opacity:.6;border-color:var(--psa);box-shadow:0 6px 16px rgba(0,0,0,.25);cursor:grabbing}
+.model-item.model-hidden .model-name,.model-item.model-hidden .model-formula-preview{opacity:.5}
+.model-item.model-hidden{border-style:dashed}
+.model-vis.off{opacity:.75}
 .model-formula-preview{font-size:11px;color:var(--text3);font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
 .model-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;text-transform:uppercase}
 .model-tag.builtin{background:var(--psa-light);color:var(--psa)}
@@ -1441,6 +1447,7 @@ html body:has(#modal-edit.open) #lock-btn{z-index:150!important}
       <div style="background:var(--orange-light);border:1px solid #FFD5A8;border-radius:var(--radius-sm);padding:11px 13px;margin-bottom:14px;font-size:13px;color:var(--orange);font-weight:600">
         💡 Rumus model bawaan bisa diubah (tombol ✏️) dan dikembalikan ke rumus awal (tombol ↺), tapi modelnya tidak bisa dihapus. Model kustom yang kamu tambahkan bisa diedit atau dihapus.
       </div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:8px">⠿ Geser untuk mengatur urutan &nbsp;·&nbsp; 👁 / 🙈 tampilkan atau sembunyikan model di pilihan <b>Model</b> pada Add Item. Berlaku untuk semua user &amp; perangkat.</div>
       <div class="model-list" id="model-list"></div>
     </div>
   </div>
@@ -2557,7 +2564,8 @@ const BOTTOM_ROLE = {
   a:     'TOP BOTTOM SIZE BESAR - BOTTOM (A)',
   b:     'TOP BOTTOM SIZE BESAR - BOTTOM (B)'
 };
-/* Model yang disembunyikan dari dropdown Add Item (cukup pilih TOP BOTTOM BIASA - TOP / - BOTTOM). Tetap ada untuk rumus & data lama. */
+/* Default model yang disembunyikan dari dropdown Add Item (SOP: cukup TOP BOTTOM BIASA - TOP / - BOTTOM).
+   Setelah user mengatur lewat 👁/🙈 di Model & Rumus, daftar di Settings server yang dipakai. */
 const HIDDEN_IN_ADD_MODEL = ['TOP BOTTOM SIZE BESAR - TOP', BOTTOM_ROLE.a, BOTTOM_ROLE.b];
 
 /* Nama model saat ini (tetap ketemu walau user sudah mengganti nama model bawaan) */
@@ -3128,6 +3136,12 @@ function getAllModels() {
   });
   customs.filter(c => c.formulaL !== RN && !builtinNames.has(c.name))
          .forEach(c => out.push({ ...c, builtin: false, renamedFrom: renamedFrom.get(c.name) || '' }));
+  // Urutan buatan user (drag & drop, tersimpan di Settings server). Model baru/belum tercatat ikut di belakang.
+  const order = getModelOrder();
+  if (order.length) {
+    const pos = new Map(order.map((n, i) => [n, i]));
+    return out.map((m, i) => ({ m, k: pos.has(m.name) ? pos.get(m.name) : 1e6 + i })).sort((a, b) => a.k - b.k).map(x => x.m);
+  }
   return out;
 }
 function isBuiltinName(name) { return BUILTIN_MODELS.some(b => b.name === name); }
@@ -3253,6 +3267,82 @@ function updatePapanUI() {
   try { updateThresholdUI(); } catch (e) {}
 }
 
+/* ── Urutan & tampil/sembunyi model (tersimpan di Settings server → sama untuk semua user & perangkat) ──
+   Disimpan sebagai string JSON (aman untuk Google Sheet). modelHidden belum pernah diatur → pakai default SOP. */
+function _settingList(v) {
+  if (Array.isArray(v)) return v;
+  if (typeof v === 'string' && v) { try { const x = JSON.parse(v); return Array.isArray(x) ? x : null; } catch (e) { return null; } }
+  return null;
+}
+function getModelOrder() { return _settingList(getSettingsObj().modelOrder) || []; }
+function getHiddenModels() {
+  const l = _settingList(getSettingsObj().modelHidden);
+  return l !== null ? l : HIDDEN_IN_ADD_MODEL.map(_roleName);
+}
+function isModelHidden(name) { const n = normModelName(name); return getHiddenModels().some(h => normModelName(h) === n); }
+
+let _mlNames = [];
+function toggleModelVisible(i) {
+  const name = _mlNames[i]; if (name == null) return;
+  const n = normModelName(name);
+  let list = getHiddenModels().filter(h => normModelName(h) !== n);
+  const nowHidden = !isModelHidden(name);
+  if (nowHidden) list.push(name);
+  mergeSettings({ modelHidden: JSON.stringify(list) });
+  renderModelList();
+  populateModelSelect();
+  showToast(nowHidden ? `🙈 "${name}" disembunyikan dari input` : `👁 "${name}" ditampilkan di input`, 'success');
+}
+/* Ikut mengganti nama di urutan & daftar sembunyi saat model diganti namanya */
+function renameModelInSettings(oldName, newName) {
+  const n = normModelName(oldName), patch = {};
+  const fix = l => l.map(x => normModelName(x) === n ? newName : x);
+  const o = _settingList(getSettingsObj().modelOrder);  if (o && o.some(x => normModelName(x) === n)) patch.modelOrder = JSON.stringify(fix(o));
+  const h = _settingList(getSettingsObj().modelHidden); if (h && h.some(x => normModelName(x) === n)) patch.modelHidden = JSON.stringify(fix(h));
+  if (Object.keys(patch).length) mergeSettings(patch);
+}
+
+/* Drag & drop urutan (pointer events → jalan di mouse & layar sentuh), pegangan ⠿ */
+(function initModelDrag() {
+  let drag = null;
+  document.addEventListener('pointerdown', e => {
+    const h = e.target.closest && e.target.closest('.model-drag'); if (!h) return;
+    const item = h.closest('.model-item'); if (!item) return;
+    e.preventDefault();
+    drag = { item, list: item.parentNode, pid: e.pointerId };
+    item.classList.add('dragging');
+    try { h.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  document.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.pid) return;
+    const y = e.clientY;
+    if (y < 80) window.scrollBy(0, -14); else if (y > window.innerHeight - 80) window.scrollBy(0, 14);
+    for (const sib of drag.list.querySelectorAll('.model-item')) {
+      if (sib === drag.item) continue;
+      const r = sib.getBoundingClientRect();
+      if (y >= r.top && y <= r.bottom) {
+        drag.list.insertBefore(drag.item, y < r.top + r.height / 2 ? sib : sib.nextSibling);
+        break;
+      }
+    }
+  });
+  const end = e => {
+    if (!drag || (e && e.pointerId !== drag.pid)) return;
+    const { item, list } = drag; drag = null;
+    item.classList.remove('dragging');
+    const order = [...list.querySelectorAll('.model-item')].map(el => _mlNames[+el.dataset.i]);
+    const before = _mlNames.slice();
+    if (order.length && order.some((n, i) => n !== before[i])) {
+      mergeSettings({ modelOrder: JSON.stringify(order) });
+      renderModelList();
+      populateModelSelect();
+      showToast('↕ Urutan model disimpan (berlaku untuk semua user)', 'success');
+    }
+  };
+  document.addEventListener('pointerup', end);
+  document.addEventListener('pointercancel', end);
+})();
+
 /* ── Threshold BOTTOM: UI di Model & Rumus (simpan ke server setelah konfirmasi) ── */
 let _thrDirty = false;
 function _thrRead() {
@@ -3377,9 +3467,9 @@ function populateModelSelect() {
   const sel = document.getElementById('inp-model');
   const cur = sel.value;
   sel.innerHTML = '<option value="">— Pilih Model —</option>';
-  const _hid = new Set(HIDDEN_IN_ADD_MODEL.map(n => normModelName(_roleName(n))));
+  const _hid = new Set(getHiddenModels().map(n => normModelName(n)));
   getAllModels().forEach(m => {
-    if (_hid.has(normModelName(m.name)) && m.name !== cur) return;   // SOP: cukup TOP BOTTOM BIASA - TOP / - BOTTOM
+    if (_hid.has(normModelName(m.name)) && m.name !== cur) return;   // disembunyikan lewat 👁/🙈 di Model & Rumus (semua user)
     const o = document.createElement('option');
     o.value = m.name;
     o.textContent = m.name + (m.formulaL ? '' : ' (no formula)');
@@ -4257,20 +4347,26 @@ function clearForm() {
 function renderModelList() {
   const list = document.getElementById('model-list');
   const models = getAllModels();
-  list.innerHTML = models.map(m => `
-    <div class="model-item ${m.builtin ? 'builtin-model' : 'custom-model'}">
-      <div>
-        <div class="model-name">${m.name}</div>
+  _mlNames = models.map(m => m.name);
+  list.innerHTML = models.map((m, i) => {
+    const q = m.name.replace(/'/g, "\\'");
+    const hid = isModelHidden(m.name);
+    return `
+    <div class="model-item ${m.builtin ? 'builtin-model' : 'custom-model'}${hid ? ' model-hidden' : ''}" data-i="${i}">
+      <span class="model-drag" title="Geser untuk mengubah urutan">⠿</span>
+      <div style="min-width:0;flex:1">
+        <div class="model-name">${m.name}${hid ? ' <span style="font-size:10px;font-weight:700;color:var(--text3)">· disembunyikan dari input</span>' : ''}</div>
         <div class="model-formula-preview">${m.formulaL ? 'L: ' + m.formulaL : 'Rumus belum diisi'}</div>
       </div>
       <span class="model-tag ${m.builtin ? 'builtin' : 'custom'}">${m.builtin ? (m.overridden ? 'Bawaan · Diubah' : 'Bawaan') : (m.renamedFrom ? 'Bawaan · Ganti Nama' : 'Kustom')}</span>
-      <button class="btn btn-ghost btn-icon btn-sm" title="Edit rumus" onclick="openEditModel('${m.name.replace(/'/g,"\\'")}')">✏️</button>
-      ${m.renamedFrom ? `<button class="btn btn-ghost btn-icon btn-sm" title="Kembalikan ke nama & rumus bawaan" onclick="restoreRenamedModel('${m.name.replace(/'/g,"\\'")}')">↺</button>` : ''}
+      <button class="btn btn-ghost btn-icon btn-sm model-vis${hid ? ' off' : ''}" title="${hid ? 'Disembunyikan dari input — klik untuk menampilkan' : 'Tampil di input — klik untuk menyembunyikan'}" onclick="toggleModelVisible(${i})">${hid ? '🙈' : '👁'}</button>
+      <button class="btn btn-ghost btn-icon btn-sm" title="Edit rumus" onclick="openEditModel('${q}')">✏️</button>
+      ${m.renamedFrom ? `<button class="btn btn-ghost btn-icon btn-sm" title="Kembalikan ke nama & rumus bawaan" onclick="restoreRenamedModel('${q}')">↺</button>` : ''}
       ${m.builtin
-        ? (m.overridden ? `<button class="btn btn-ghost btn-icon btn-sm" title="Kembalikan ke rumus bawaan" onclick="resetBuiltinModel('${m.name.replace(/'/g,"\\'")}')">↺</button>` : '')
-        : `<button class="btn btn-ghost btn-icon btn-sm" onclick="askDeleteModel('${m.name.replace(/'/g,"\\'")}')">🗑</button>`}
-    </div>
-  `).join('');
+        ? (m.overridden ? `<button class="btn btn-ghost btn-icon btn-sm" title="Kembalikan ke rumus bawaan" onclick="resetBuiltinModel('${q}')">↺</button>` : '')
+        : `<button class="btn btn-ghost btn-icon btn-sm" onclick="askDeleteModel('${q}')">🗑</button>`}
+    </div>`;
+  }).join('');
 }
 
 /* ════════════════════════════════════════
@@ -4718,6 +4814,7 @@ function countModelUsage(name) {
 /* Ganti nama model di semua data (entry PSA/PSB) dan konfigurasi bundle yang menyebutnya */
 function renameModelEverywhere(oldName, newName) {
   const n = normModelName(oldName);
+  try { renameModelInSettings(oldName, newName); } catch (e) { console.error(e); }
   const db = loadDB(); let changed = 0;
   ['PSA','PSB'].forEach(k => (db[k] || []).forEach(e => {
     if (e && e.model && normModelName(e.model) === n) { e.model = newName; changed++; }
@@ -8299,7 +8396,7 @@ function toggleNavBar() {
     </div>
 
     <button class="settings-save-btn" onclick="saveAppSettings()">💾 Simpan Pengaturan</button>
-    <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:10px">Build 2026-12-22-h</div>
+    <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:10px">Build 2026-12-22-i</div>
   </div>
 </div>
 <script>
