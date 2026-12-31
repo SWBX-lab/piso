@@ -2853,7 +2853,7 @@ const MODELS_KEY   = 'erp_pisau_models';
    - saveDB()/saveCustomModels()/saveBundleConfigs() update cache dulu, lalu push ke GAS
    - _LS dipertahankan sebagai cadangan lokal + sumber migrasi pertama kali
 ════════════════════════════════════════ */
-const GAS_URL        = 'https://script.google.com/macros/s/AKfycbymxYrdfe5RtX9Ou-2IRFZpv6TlC7Baz5zALxI7eR1AYm5GeTwLsqg__5Gol7zJ_VCEAA/exec';
+const GAS_URL        = 'https://script.google.com/macros/s/AKfycbxALSC8KXSuLYBN-blSERxhS3TfbErRSwBBoiViLFj9rmgk1Gv2Zqc2dZJX62WB60Df/exec';
 const BULK_THRESHOLD = 15;   // perubahan > 15 item sekaligus → pakai bulkSaveDB (lebih cepat)
 
 // Cache (disimpan sebagai string JSON supaya loadX() selalu mengembalikan salinan baru,
@@ -5442,6 +5442,11 @@ function ipCopyCode() {
   }).catch(() => showToast('⚠ Gagal salin', 'error'));
 }
 
+function kodeNomor(k) {
+  const m = String(k||'').match(/\d+\s*$/);
+  return m ? Number(m[0]) : NaN;
+}
+
 function renderQuickSearch() {
   const inputEl   = document.getElementById('qs-input');
   const resultsEl = document.getElementById('qs-results');
@@ -5476,7 +5481,7 @@ function renderQuickSearch() {
   // 1) Pola ukuran: 20x20x30 / 20*20*30 / 20-20-30 / 20×20×30
   const sizeMatch = raw.replace(/,/g, '.').match(/(\d+(?:\.\d+)?)\s*[x×*\-]\s*(\d+(?:\.\d+)?)\s*[x×*\-]\s*(\d+(?:\.\d+)?)/i);
   // 2) Pola kategori + nomor: PSA 005 / PSB-23 / psa023
-  const codeMatch = raw.match(/^\s*(psa|psb)\D{0,3}(\d+)\s*$/i);
+  const codeMatch = raw.match(/^\s*(psaa|psa|psb)\D{0,3}(\d+)\s*$/i);
   // 3) Pola nomor saja: 005 / 23
   const numMatch  = raw.match(/^\d+$/);
 
@@ -5488,12 +5493,13 @@ function renderQuickSearch() {
     mode = 'code';
     const cat = codeMatch[1].toUpperCase();
     const num = codeMatch[2];
-    filtered = all.filter(e => e.category === cat &&
-      (qsNormalize(e.newCode).includes(num) || qsNormalize(e.oldCode).includes(num)));
+    // Hanya kode baru, nomornya harus sama persis (004 ≠ 0043 / 0040)
+    filtered = all.filter(e => e.category === cat && kodeNomor(e.newCode) === Number(num));
   } else if (numMatch) {
     mode = 'code';
-    filtered = all.filter(e =>
-      qsNormalize(e.newCode).includes(raw) || qsNormalize(e.oldCode).includes(raw));
+    // Nomor saja: kode baru sama persis, atau nomor kode lama ditulis persis
+    filtered = all.filter(e => kodeNomor(e.newCode) === Number(raw) ||
+      (String(e.oldCode||'').match(/\d+/g)||[]).includes(raw));
   } else {
     mode = 'text';
     // Semua kata harus ketemu (urutan bebas) di salah satu field mana pun:
@@ -9307,7 +9313,8 @@ function isiKonfig(){
   const p=document.getElementById('lok-page'); if(!p)return;
   const q=p.querySelector('#lok-cari').value.toUpperCase().replace(/\s+/g,''), kosong=p.querySelector('#lok-kosong').checked, semua=daftarKonfig();
   p.querySelector('#lok-info').textContent=`${semua.filter(e=>e.rackLoc).length} dari ${semua.length} sudah punya lokasi`;
-  p.querySelector('#lok-list').innerHTML=semua.filter(e=>(!kosong||!e.rackLoc)&&String(e.newCode+(e.oldCode||'')).toUpperCase().replace(/\s+/g,'').includes(q))
+  p.querySelector('#lok-list').innerHTML=semua.filter(e=>{if(kosong&&e.rackLoc)return false; const m=q.match(/^(PSAA|PSA|PSB)?(\d+)$/);
+      return m?(!m[1]||e.category===m[1])&&kodeNomor(e.newCode)===Number(m[2]):String(e.newCode+(e.oldCode||'')).toUpperCase().replace(/\s+/g,'').includes(q);})
     .map(e=>`<button data-id="${e.id}"><b>${e.newCode}</b><span>${e.rackLoc||'belum diatur'}</span></button>`).join('')||'Tidak ada data.';
 }
 function bukaKonfig(){
